@@ -1,4 +1,10 @@
 package it.aura.record;
 
-public record ExperimentScore() {
-}
+import java.util.List;
+
+public record ExperimentScore(
+        int totalScore,
+        boolean goalReached,
+        int totalSteps,
+        List<String> actions
+) {}

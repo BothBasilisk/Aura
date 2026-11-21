@@ -1,4 +1,6 @@
 package it.aura.environment;
 
-public record MoveResult() {
-}
+public record MoveResult(
+        boolean moved,
+        boolean bonusJustCollected
+) {}

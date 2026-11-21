@@ -1,18 +1,20 @@
 package it.aura.agent;
 
-import it.aura.agent.interfaces.Agent;
+import it.aura.agent.interfaces.IAgent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
-public class QLearningAgent implements Agent {
+public class QLearningIAgent implements IAgent {
     private double[][] qTable;
+    private final int totalActions;
     private final double alpha;
     private final double gamma;
 
-    private final Random random = new Random();
+    private Random random = null;
 
-    //Per ora assumiamo che abbia solo avanti e indietro, non chiedo un altro valore
-    public QLearningAgent(int totalPositions, double alpha, double gamma){
+    public QLearningIAgent(int totalStates, int totalActions, double alpha, double gamma, long seed){
         //Validation
         if(alpha <= 0 || alpha > 1){
             throw new IllegalArgumentException("Alpha must be greater than 0 and at most 1");
@@ -20,21 +22,32 @@ public class QLearningAgent implements Agent {
         if(gamma < 0 || gamma > 1){
             throw new IllegalArgumentException("Gamma value must range between 0 and 1");
         }
+        if(totalActions <= 0){
+            throw new IllegalArgumentException("Total actions value must be grater than 0");
+        }
+        if(totalStates <= 0){
+            throw new IllegalArgumentException("Total states value must be grater than 0");
+        }
 
-        this.qTable = new double[totalPositions][2];
+        this.qTable = new double[totalStates][totalActions];
+        this.totalActions = totalActions;
         this.alpha = alpha;
         this.gamma = gamma;
+        this.random = new Random(seed);
     }
 
     @Override
     public void learn(int state, int action, double reward, int nextState, boolean done){
         double bestFutureQ;
-        int oppositeAction = action == 1 ? 0 : 1;
+        double max = Double.NEGATIVE_INFINITY;
 
         if(done){
             bestFutureQ = 0;
         }else{
-            bestFutureQ = Math.max(qTable[nextState][action], qTable[nextState][oppositeAction]);
+            for (int i = 0; i <= totalActions - 1; i++){
+                max = Math.max(max, qTable[nextState][i]);
+            }
+            bestFutureQ = max;
         }
 
         qTable[state][action] = qTable[state][action] + alpha * (reward + gamma * bestFutureQ - qTable[state][action]);
@@ -42,6 +55,9 @@ public class QLearningAgent implements Agent {
 
     @Override
     public int chooseAction(int state, double epsilon){
+        List<Integer> bestActions = new ArrayList<>();
+        double max = Double.NEGATIVE_INFINITY;
+
         //Validation
         if(epsilon < 0 || epsilon > 1){
             throw new IllegalArgumentException("Epsilon is a probability, its value must range between 0 and 1");
@@ -50,16 +66,24 @@ public class QLearningAgent implements Agent {
             throw new IllegalArgumentException("State must be a valid position");
         }
 
-        if(qTable[state][0] == qTable[state][1]){
-            //Random action - can't decide
-            return random.nextInt(2);
+        //Populating bestActions
+        for (int i = 0; i <= totalActions - 1; i++){
+            if(max == qTable[state][i]){
+                bestActions.add(i);
+            }else{
+                if(qTable[state][i] > max){
+                    max = qTable[state][i];
+                    bestActions.clear();
+                    bestActions.add(i);
+                }
+            }
         }
 
         if(random.nextDouble() < epsilon){
             //Exploration - random action
-            return random.nextInt(2);
+            return random.nextInt(totalActions);
         }else{
-            return qTable[state][0] > qTable[state][1] ? 0 : 1;
+            return bestActions.get(random.nextInt(bestActions.size()));
         }
     }
 

@@ -29,11 +29,29 @@ target/
 /nbdist/
 /.nb-gradle/
 build/
+out/
+.gradle/
 !**/src/main/**/build/
 !**/src/test/**/build/
+
+### ENV ###
+.env
+.env.*
+!.env.example
+secrets/
+
+### Log ###
+*.log
+logs/
+
+### Artefatti sperimentali locali di Aura ###
+data/local/
+models/local/
+checkpoints/
 
 ### VS Code ###
 .vscode/
 
 ### Mac OS ###
 .DS_Store
+Thumbs.db

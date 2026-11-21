@@ -1,4 +1,6 @@
-package it.aura.agent.interfaces.environments;
+package it.aura.environment.interfaces;
+
+import it.aura.environment.MoveResult;
 
 public interface IEnvironment {
     void reset();
@@ -12,4 +14,6 @@ public interface IEnvironment {
     boolean move(int action);
 
     boolean isGoalReached();
+
+    MoveResult executeAction(int action);
 }

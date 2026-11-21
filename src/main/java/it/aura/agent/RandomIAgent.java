@@ -1,14 +1,14 @@
 package it.aura.agent;
 
-import it.aura.agent.interfaces.Agent;
+import it.aura.agent.interfaces.IAgent;
 
 import java.util.Random;
 
-public class RandomAgent implements Agent {
-    private int totPositions;
+public class RandomIAgent implements IAgent {
+    private final int totPositions;
     private final Random random = new Random();
 
-    public RandomAgent(int totPositions){
+    public RandomIAgent(int totPositions){
         this.totPositions = totPositions;
     }
 

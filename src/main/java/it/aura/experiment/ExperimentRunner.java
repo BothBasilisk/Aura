@@ -1,47 +1,77 @@
-package it.aura;
+package it.aura.experiment;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import it.aura.agent.interfaces.IAgent;
+import it.aura.environment.MoveResult;
+import it.aura.environment.interfaces.IEnvironment;
+import it.aura.policy.RewardPolicy;
+import it.aura.record.ExperimentScore;
+
+import java.util.*;
 
 public class ExperimentRunner {
-    private Corridor corridor;
+    private final IEnvironment environment;
+    private final IAgent agent;
 
-    //Per il test
-    Random rand = new Random();
+    RewardPolicy reward = new RewardPolicy();
 
-    private int maxActions;
-    private List<Integer> results;
-
-    public ExperimentRunner(Corridor corridor){
-        this.corridor = corridor;
+    public ExperimentRunner(IEnvironment environment, IAgent agent){
+        this.environment = environment;
+        this.agent = agent;
     }
 
-    public void startExperiment(int maxActions, int maxIterations){
-        this.maxActions = maxActions;
-        results = new ArrayList<>();
+    public List<ExperimentScore> startExperiment(int maxActions, int maxIterations, boolean toLearn, double epsilon){
+        List<ExperimentScore> results = new ArrayList<>();
 
-        for (int i = 1; i <= maxIterations; i++) {
-            for (int j = 1; j <= maxActions; j++){
-
-                if(rand.nextBoolean()){
-                    corridor.advance();
-                }else {
-                    corridor.retreat();
-                }
-
-                if(corridor.isGoalReached()){
-                    results.add(j);
-                    break;
-                }
-            }
-
-            if(!corridor.isGoalReached()){
-                results.add(maxActions);
-            }
-            corridor.reset();
+        if(maxActions <= 0){
+            throw new IllegalArgumentException("Can't set the number of actions less than or equal to 0");
+        }
+        if(maxIterations <= 0){
+            throw new IllegalArgumentException("Can't set the number of iteration less than or equal to 0");
         }
 
-        System.out.println(results.stream().distinct());
+        for (int i = 1; i <= maxIterations; i++) {
+            results.add(runEpisode(maxActions, toLearn, epsilon));
+        }
+
+        return results;
+    }
+
+    public ExperimentScore runEpisode(int maxActions, boolean toLearn, double epsilon){
+        int totalScore = 0;
+        int stepsDone = 0;
+        boolean goalReached = false;
+        boolean done = false;
+        List<String> actions = new LinkedList<>();
+
+        environment.reset();
+
+        while(!done){
+            if(stepsDone == maxActions){
+                break;
+            }
+
+            int state = environment.getCurrentState();
+            int action = agent.chooseAction(state, epsilon);
+
+            MoveResult result = environment.executeAction(action);
+            actions.add(String.valueOf(action));
+
+            int nextState = environment.getCurrentState();
+            goalReached = environment.isGoalReached();
+            int stepReward = reward.calculateReward(result.moved(), goalReached, result.bonusJustCollected());
+
+            if(toLearn)
+                agent.learn(state, action, stepReward, nextState, goalReached);
+
+            totalScore += stepReward;
+
+            if(goalReached){
+                done = true;
+            }
+
+            stepsDone += 1;
+        }
+
+        return new ExperimentScore(totalScore, goalReached, stepsDone, actions);
     }
 }
