@@ -13,6 +13,14 @@ public class AuraRuntime {
         state = RuntimeState.IDLE;
     }
 
+    public void startTask(){
+        switch (state){
+            case STOPPED -> throw new IllegalStateException("Aura is stopped and cannot perform any task");
+            case IDLE -> state = RuntimeState.RUNNING;
+            case RUNNING -> throw new IllegalStateException("Aura is already performing a task");
+        }
+    }
+
     public RuntimeState getState(){
         return state;
     }
