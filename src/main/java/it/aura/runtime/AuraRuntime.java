@@ -29,6 +29,14 @@ public class AuraRuntime {
         }
     }
 
+    public void shutdown(){
+        switch (state){
+            case STOPPED -> throw new IllegalStateException("Aura is already stopped");
+            case IDLE -> state = RuntimeState.STOPPED;
+            case RUNNING -> throw new IllegalStateException("Aura is performing a task");
+        }
+    }
+
     public RuntimeState getState(){
         return state;
     }
