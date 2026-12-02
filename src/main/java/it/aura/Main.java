@@ -1,167 +1,266 @@
 
 package it.aura;
 
-import it.aura.agent.QLearningIAgent;
-import it.aura.environment.GridWorld;
-import it.aura.experiment.ExperimentRunner;
-import it.aura.record.ExperimentScore;
-import it.aura.record.TrainingResult;
-import it.aura.reporting.ConsoleReporter;
-import it.aura.training.TrainingManager;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Predicate;
+import it.aura.runtime.AuraRuntime;
+import it.aura.runtime.RuntimeState;
 
 public class Main {
 
-    private static final double[] GAMMAS = {
-            0.0, 0.5, 0.9
-    };
-
-    private static final int RUNS = 10;
-    private static final int MAX_BLOCKS = 300;
-    private static final int EPISODES_PER_BLOCK = 10;
-    private static final int MAX_ACTIONS = 100;
-    private static final int CONSECUTIVE_SUCCESS = 3;
-    private static final int VALIDATION_EPISODES = 30;
-
-    private static final double ALPHA = 0.5;
-    private static final double EPSILON = 0.2;
-
-    private static final long BASE_SEED = 12345L;
+    private static int passed = 0;
+    private static int total = 0;
 
     public static void main(String[] args) {
 
         System.out.println(
-                "=== AURA - GAMMA COMPARISON TEST ==="
+                "=== AURA - FULL RUNTIME LIFECYCLE TEST ==="
         );
 
-        Predicate<ExperimentScore> validationRule =
-                score -> score.goalReached()
-                        && score.totalScore() >= 9;
+        AuraRuntime aura = new AuraRuntime();
 
-        for (double gamma : GAMMAS) {
+        // ==========================================
+        // PHASE 1 - STOPPED
+        // ==========================================
 
-            System.out.printf(
-                    Locale.ROOT,
-                    "%n========== GAMMA %.2f ==========%n",
-                    gamma
+        System.out.println("\n--- PHASE 1: STOPPED ---");
+
+        check(
+                "Initial state is STOPPED",
+                aura.getState() == RuntimeState.STOPPED
+        );
+
+        checkRejected(
+                "Cannot start task when STOPPED",
+                aura,
+                aura::startTask
+        );
+
+        checkRejected(
+                "Cannot complete task when STOPPED",
+                aura,
+                aura::completeTask
+        );
+
+        checkRejected(
+                "Cannot shutdown when already STOPPED",
+                aura,
+                aura::shutdown
+        );
+
+        aura.start();
+
+        check(
+                "Start transitions to IDLE",
+                aura.getState() == RuntimeState.IDLE
+        );
+
+        // ==========================================
+        // PHASE 2 - IDLE
+        // ==========================================
+
+        System.out.println("\n--- PHASE 2: IDLE ---");
+
+        checkRejected(
+                "Cannot start runtime when IDLE",
+                aura,
+                aura::start
+        );
+
+        checkRejected(
+                "Cannot complete task when IDLE",
+                aura,
+                aura::completeTask
+        );
+
+        aura.startTask();
+
+        check(
+                "Start task transitions to RUNNING",
+                aura.getState() == RuntimeState.RUNNING
+        );
+
+        // ==========================================
+        // PHASE 3 - RUNNING
+        // ==========================================
+
+        System.out.println("\n--- PHASE 3: RUNNING ---");
+
+        checkRejected(
+                "Cannot start runtime when RUNNING",
+                aura,
+                aura::start
+        );
+
+        checkRejected(
+                "Cannot start another task when RUNNING",
+                aura,
+                aura::startTask
+        );
+
+        checkRejected(
+                "Cannot shutdown when RUNNING",
+                aura,
+                aura::shutdown
+        );
+
+        aura.completeTask();
+
+        check(
+                "Complete task transitions to IDLE",
+                aura.getState() == RuntimeState.IDLE
+        );
+
+        // ==========================================
+        // PHASE 4 - SHUTDOWN AND RESTART
+        // ==========================================
+
+        System.out.println(
+                "\n--- PHASE 4: SHUTDOWN AND RESTART ---"
+        );
+
+        aura.shutdown();
+
+        check(
+                "Shutdown transitions to STOPPED",
+                aura.getState() == RuntimeState.STOPPED
+        );
+
+        aura.start();
+
+        check(
+                "Runtime can restart after shutdown",
+                aura.getState() == RuntimeState.IDLE
+        );
+
+        // ==========================================
+        // PHASE 5 - REPEATED TASKS
+        // ==========================================
+
+        System.out.println(
+                "\n--- PHASE 5: REPEATED TASKS ---"
+        );
+
+        for (int task = 1; task <= 5; task++) {
+
+            aura.startTask();
+
+            check(
+                    "Task " + task + " starts correctly",
+                    aura.getState() == RuntimeState.RUNNING
             );
 
-            List<TrainingResult> trainingResults =
-                    new ArrayList<>();
+            aura.completeTask();
 
-            List<ExperimentScore> validationResults =
-                    new ArrayList<>();
-
-            int passedTrainings = 0;
-
-            for (int run = 0; run < RUNS; run++) {
-
-                long seed = BASE_SEED + run;
-
-                // Agente e ambiente indipendenti.
-                GridWorld environment = new GridWorld();
-
-                QLearningIAgent agent =
-                        new QLearningIAgent(
-                                environment.getTotalStates(),
-                                environment.getTotalActions(),
-                                ALPHA,
-                                gamma,
-                                seed
-                        );
-
-                ExperimentRunner runner =
-                        new ExperimentRunner(environment, agent);
-
-                TrainingManager manager =
-                        new TrainingManager(
-                                runner,
-                                MAX_BLOCKS,
-                                EPISODES_PER_BLOCK,
-                                MAX_ACTIONS,
-                                CONSECUTIVE_SUCCESS,
-                                EPSILON
-                        );
-
-                TrainingResult training =
-                        manager.startTraining(validationRule);
-
-                trainingResults.add(training);
-
-                if (training.passed()) {
-                    passedTrainings++;
-                }
-
-                // Validazione finale senza apprendimento.
-                List<ExperimentScore> scores =
-                        runner.startExperiment(
-                                MAX_ACTIONS,
-                                VALIDATION_EPISODES,
-                                false,
-                                0.0
-                        );
-
-                validationResults.addAll(scores);
-
-                long profitable = scores.stream()
-                        .filter(validationRule)
-                        .count();
-
-                System.out.printf(
-                        Locale.ROOT,
-                        "Run %02d | Seed %d"
-                                + " | Episodes %4d"
-                                + " | Training %-6s"
-                                + " | Reward >= 9: %02d/%02d%n",
-                        run + 1,
-                        seed,
-                        training.totalEpisodes(),
-                        training.passed() ? "PASSED" : "FAILED",
-                        profitable,
-                        VALIDATION_EPISODES
-                );
-            }
-
-            System.out.printf(
-                    Locale.ROOT,
-                    "%n--- GAMMA %.2f SUMMARY ---%n",
-                    gamma
-            );
-
-            ConsoleReporter.printTrainingSummary(
-                    trainingResults
-            );
-
-            ConsoleReporter.printExperimentSummary(
-                    "Gamma " + gamma + " - Final validation",
-                    validationResults
-            );
-
-            long optimalPaths = validationResults.stream()
-                    .filter(score ->
-                            score.goalReached()
-                                    && score.totalSteps() == 10
-                                    && score.totalScore() == 9)
-                    .count();
-
-            System.out.println(
-                    "Successful trainings: "
-                            + passedTrainings + "/" + RUNS
-            );
-
-            System.out.println(
-                    "Optimal paths: "
-                            + optimalPaths + "/"
-                            + validationResults.size()
+            check(
+                    "Task " + task + " completes correctly",
+                    aura.getState() == RuntimeState.IDLE
             );
         }
 
-        System.out.println(
-                "\n=== GAMMA COMPARISON COMPLETED ==="
+        aura.shutdown();
+
+        check(
+                "Runtime stops after multiple tasks",
+                aura.getState() == RuntimeState.STOPPED
         );
+
+        // ==========================================
+        // PHASE 6 - REPEATED LIFECYCLES
+        // ==========================================
+
+        System.out.println(
+                "\n--- PHASE 6: REPEATED LIFECYCLES ---"
+        );
+
+        for (int cycle = 1; cycle <= 3; cycle++) {
+
+            aura.start();
+
+            check(
+                    "Cycle " + cycle + " starts correctly",
+                    aura.getState() == RuntimeState.IDLE
+            );
+
+            aura.startTask();
+
+            check(
+                    "Cycle " + cycle + " enters RUNNING",
+                    aura.getState() == RuntimeState.RUNNING
+            );
+
+            aura.completeTask();
+
+            check(
+                    "Cycle " + cycle + " returns to IDLE",
+                    aura.getState() == RuntimeState.IDLE
+            );
+
+            aura.shutdown();
+
+            check(
+                    "Cycle " + cycle + " stops correctly",
+                    aura.getState() == RuntimeState.STOPPED
+            );
+        }
+
+        // ==========================================
+        // FINAL REPORT
+        // ==========================================
+
+        System.out.println("\n=== FINAL RESULT ===");
+
+        System.out.println(
+                "Final runtime state: " + aura.getState()
+        );
+
+        System.out.println(
+                "Checks passed: " + passed + "/" + total
+        );
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    private static void checkRejected(
+            String description,
+            AuraRuntime aura,
+            Runnable operation) {
+
+        RuntimeState previousState = aura.getState();
+
+        boolean exceptionThrown = false;
+
+        try {
+            operation.run();
+        } catch (IllegalStateException e) {
+
+            exceptionThrown = true;
+
+            System.out.println(
+                    "Expected exception: " + e.getMessage()
+            );
+        }
+
+        check(description, exceptionThrown);
+
+        check(
+                "State preserved: " + previousState,
+                aura.getState() == previousState
+        );
+    }
+
+    private static void check(
+            String description,
+            boolean condition) {
+
+        total++;
+
+        if (!condition) {
+            throw new IllegalStateException(
+                    "[FAIL] " + description
+            );
+        }
+
+        passed++;
+
+        System.out.println("[PASS] " + description);
     }
 }
