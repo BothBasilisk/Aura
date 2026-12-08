@@ -13,7 +13,7 @@ public class TextMapLoader implements IMapLoader{
         if(mapPath == null)
             throw new IllegalArgumentException("Map path cannot be null");
 
-        List<String> lines = removeEmptyLines(Files.readAllLines(mapPath));
+        List<String> lines = removeEmptyLinesAtEnd(Files.readAllLines(mapPath));
         if(lines.isEmpty())
             throw new IllegalArgumentException("Map " + mapPath + " is empty");
 
@@ -45,7 +45,7 @@ public class TextMapLoader implements IMapLoader{
         };
     }
 
-    private static List<String> removeEmptyLines(List<String> lines){
+    private static List<String> removeEmptyLinesAtEnd(List<String> lines){
         List<String> result = new ArrayList<>(lines);
         while(!result.isEmpty() && result.getLast().isBlank()){
             result.removeLast();
