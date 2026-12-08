@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+While Aura is in `0.x`, each minor version corresponds to one research milestone of the
+[roadmap](docs/roadmap.md).
+
+## [Unreleased]
+
+### Added
+- Project documentation: README, `docs/` (vision, architecture, getting started, roadmap,
+  development workflow, architecture decision records) and this changelog.
+
+## [0.1.0] - 2026-12-08
+
+*Minimal runtime.* The runtime runs a GridWorld reinforcement-learning training as a task,
+with a green test suite.
+
+### Added
+- `AuraRuntime` with an explicit lifecycle (`STOPPED`, `IDLE`, `RUNNING`) and fail-fast
+  rejection of invalid transitions ([#1](https://github.com/BothBasilisk/Aura/pull/1)).
+- JUnit 6 test suite and a GitHub Actions workflow that builds and tests every push and every
+  pull request to `master` ([#2](https://github.com/BothBasilisk/Aura/pull/2)).
+- `Task` contract and `PrintTask`, the first concrete task
+  ([#3](https://github.com/BothBasilisk/Aura/pull/3)).
+- `AuraRuntime.executeTask(Task)`: runs a task inside the lifecycle, always returns to `IDLE`
+  and propagates task failures unchanged ([#4](https://github.com/BothBasilisk/Aura/pull/4)).
+- `TrainingTask`, which runs a `TrainingManager` training as a runtime task and returns its
+  `TrainingResult` ([#6](https://github.com/BothBasilisk/Aura/pull/6)).
+
+### Changed
+- `Task` is now generic (`Task<T>` with `T execute()`), and `executeTask` returns the task's
+  typed result; `PrintTask` implements `Task<Void>`
+  ([#6](https://github.com/BothBasilisk/Aura/pull/6)).
+- Maven project version set to `0.1.0` ([#7](https://github.com/BothBasilisk/Aura/pull/7)).
+
+### Fixed
+- CI pull-request trigger now targets the `master` branch.
+- `RandomIAgent` now chooses among all available actions and accepts a seed for reproducible
+  runs ([#5](https://github.com/BothBasilisk/Aura/pull/5)).
+- Typos in validation messages and comments
+  ([#5](https://github.com/BothBasilisk/Aura/pull/5), [#6](https://github.com/BothBasilisk/Aura/pull/6)).
+
+### Pre-0.1 foundations
+The reinforcement-learning core that 0.1 builds on was developed before versioning started:
+the `IAgent` / `IEnvironment` contracts, tabular `QLearningIAgent`, `Corridor` and `GridWorld`
+environments, `RewardPolicy`, `ExperimentRunner`, `TrainingManager` with validation-based
+early stopping, and `ConsoleReporter`.
+
+[Unreleased]: https://github.com/BothBasilisk/Aura/compare/v0.1...HEAD
+[0.1.0]: https://github.com/BothBasilisk/Aura/releases/tag/v0.1
