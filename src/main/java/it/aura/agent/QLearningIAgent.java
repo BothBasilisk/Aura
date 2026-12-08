@@ -23,10 +23,10 @@ public class QLearningIAgent implements IAgent {
             throw new IllegalArgumentException("Gamma value must range between 0 and 1");
         }
         if(totalActions <= 0){
-            throw new IllegalArgumentException("Total actions value must be grater than 0");
+            throw new IllegalArgumentException("Total actions value must be greater than 0");
         }
         if(totalStates <= 0){
-            throw new IllegalArgumentException("Total states value must be grater than 0");
+            throw new IllegalArgumentException("Total states value must be greater than 0");
         }
 
         this.qTable = new double[totalStates][totalActions];
