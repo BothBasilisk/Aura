@@ -1,7 +1,7 @@
 package it.aura.task;
 
-public interface Task {
+public interface Task<T> {
     String getName();
 
-    void execute();
+    T execute();
 }

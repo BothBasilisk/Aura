@@ -1,6 +1,6 @@
 package it.aura.task;
 
-public class PrintTask implements Task{
+public class PrintTask implements Task<Void>{
     private final String name;
     private final String message;
 
@@ -20,7 +20,8 @@ public class PrintTask implements Task{
     }
 
     @Override
-    public void execute() {
+    public Void execute() {
         System.out.println(message);
+        return null;
     }
 }

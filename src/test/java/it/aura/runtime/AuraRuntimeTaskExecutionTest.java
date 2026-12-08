@@ -75,6 +75,15 @@ class AuraRuntimeTaskExecutionTest {
     }
 
     @Test
+    void shouldReturnTaskResult() {
+        aura.start();
+
+        RuntimeState result = aura.executeTask(new RecordingTask(aura));
+
+        assertEquals(RuntimeState.RUNNING, result);
+    }
+
+    @Test
     void shouldReturnToIdleAfterSuccessfulExecution() {
         aura.start();
 
@@ -149,8 +158,8 @@ class AuraRuntimeTaskExecutionTest {
     // TEST DOUBLES
     // ==========================================
 
-    /** Records how many times it runs and the runtime state seen during each run. */
-    private static final class RecordingTask implements Task {
+    /** Records how many times it runs and returns the runtime state seen during each run. */
+    private static final class RecordingTask implements Task<RuntimeState> {
         private final AuraRuntime runtime;
         private final List<RuntimeState> observedStates = new ArrayList<>();
 
@@ -164,8 +173,10 @@ class AuraRuntimeTaskExecutionTest {
         }
 
         @Override
-        public void execute() {
-            observedStates.add(runtime.getState());
+        public RuntimeState execute() {
+            RuntimeState state = runtime.getState();
+            observedStates.add(state);
+            return state;
         }
 
         int executions() {
@@ -178,7 +189,7 @@ class AuraRuntimeTaskExecutionTest {
     }
 
     /** Always fails with the given exception. */
-    private static final class FailingTask implements Task {
+    private static final class FailingTask implements Task<Void> {
         private final RuntimeException failure;
 
         FailingTask(RuntimeException failure) {
@@ -191,7 +202,7 @@ class AuraRuntimeTaskExecutionTest {
         }
 
         @Override
-        public void execute() {
+        public Void execute() {
             throw failure;
         }
     }

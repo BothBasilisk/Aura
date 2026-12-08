@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Resources;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,7 +24,7 @@ class PrintTaskTest {
 
     @Test
     void shouldReturnTaskName() {
-        Task task = new PrintTask("Greeting", "Hello from AURA!");
+        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
         assertEquals("Greeting", task.getName());
     }
 
@@ -40,20 +41,26 @@ class PrintTaskTest {
     }
 
     @Test
+    void shouldReturnNullWhenExecuted() {
+        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
+        assertNull(captureResult(task::execute));
+    }
+
+    @Test
     void shouldPrintEmptyMessage() {
-        Task task = new PrintTask("Empty message", "");
+        Task<Void> task = new PrintTask("Empty message", "");
         assertEquals(System.lineSeparator(), captureOutput(task::execute));
     }
 
     @Test
     void shouldPrintMessageWhenExecuted() {
-        Task task = new PrintTask("Greeting", "Hello from AURA!");
+        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
         assertEquals("Hello from AURA!" + System.lineSeparator(), captureOutput(task::execute));
     }
 
     @Test
     void shouldSupportRepeatedExecutions() {
-        Task task = new PrintTask("Repeated greeting", "Hello from AURA!");
+        Task<Void> task = new PrintTask("Repeated greeting", "Hello from AURA!");
         String output = captureOutput(() -> {
             task.execute();
             task.execute();
@@ -61,6 +68,16 @@ class PrintTaskTest {
         });
         String expectedLine = "Hello from AURA!" + System.lineSeparator();
         assertEquals(expectedLine.repeat(3), output);
+    }
+
+    private <T> T captureResult(Supplier<T> operation) {
+        PrintStream originalOut = System.out;
+        try (PrintStream silentOut = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8)) {
+            System.setOut(silentOut);
+            return operation.get();
+        } finally {
+            System.setOut(originalOut);
+        }
     }
 
     private String captureOutput(Runnable operation) {
