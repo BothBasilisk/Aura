@@ -17,11 +17,16 @@ public class TrainingManager {
     private double epsilon;
 
     public TrainingManager(ExperimentRunner runner, int maxBlocks, int episodesPerBlock, int maxActions, int consecutiveSuccess, double epsilon){
-        this.runner = runner;
+        //Validation
+        if(runner == null)
+            throw new IllegalArgumentException("Experiment runner cannot be null");
+
         setMaxBlocks(maxBlocks);
         setEpisodesPerBlock(episodesPerBlock);
         setMaxActions(maxActions);
         setConsecutiveSuccess(consecutiveSuccess);
+
+        this.runner = runner;
         this.epsilon = epsilon;
     }
 
