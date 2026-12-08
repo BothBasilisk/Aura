@@ -39,11 +39,12 @@ java -cp target/classes it.aura.Main
 import it.aura.agent.QLearningIAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
-import it.aura.record.ExperimentScore;
-import it.aura.record.TrainingResult;
+import it.aura.experiment.ExperimentScore;
+import it.aura.policy.RewardPolicy;
 import it.aura.runtime.AuraRuntime;
 import it.aura.task.TrainingTask;
 import it.aura.training.TrainingManager;
+import it.aura.training.TrainingResult;
 
 GridWorld grid = new GridWorld();
 QLearningIAgent agent = new QLearningIAgent(
@@ -53,7 +54,7 @@ QLearningIAgent agent = new QLearningIAgent(
         42L);   // seed: same seed, same result
 
 TrainingManager manager = new TrainingManager(
-        new ExperimentRunner(grid, agent),
+        new ExperimentRunner(grid, agent, new RewardPolicy()),
         100,    // maxBlocks
         10,     // episodesPerBlock
         50,     // maxActions per episode

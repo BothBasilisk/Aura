@@ -9,6 +9,7 @@ decision that changes course gets a new ADR that *supersedes* the old one.
 | [0001](0001-plain-java-minimal-runtime.md) | Plain Java, tabular RL and a minimal runtime | Accepted |
 | [0002](0002-generic-typed-tasks.md) | Generic typed tasks executed by the runtime | Accepted |
 | [0003](0003-curiosity-first-roadmap.md) | A curiosity-first roadmap with observable milestones | Accepted |
+| [0004](0004-packages-by-feature.md) | Packages organized by feature | Accepted |
 
 ## Writing a new ADR
 

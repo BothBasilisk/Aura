@@ -13,14 +13,14 @@ channels, and the runtime must stay consistent when a task fails.
 
 ## Decision
 
-- A task is `ITask<T>` with `String getName()` and `T execute()`.
-- `AuraRuntime` exposes `<T> T executeTask(ITask<T> task)`, which:
+- A task is `Task<T>` with `String getName()` and `T execute()`.
+- `AuraRuntime` exposes `<T> T executeTask(Task<T> task)`, which:
   - rejects `null` with `IllegalArgumentException`;
   - accepts a task only in `IDLE` (otherwise `IllegalStateException`);
   - moves to `RUNNING`, executes, and returns to `IDLE` in a `finally` block;
   - returns the task's result and propagates any task exception unchanged.
-- Tasks without a meaningful result implement `ITask<Void>` and return `null` (`PrintTask`).
-- Learning is exposed as `TrainingTask implements ITask<TrainingResult>`, which delegates to
+- Tasks without a meaningful result implement `Task<Void>` and return `null` (`PrintTask`).
+- Learning is exposed as `TrainingTask implements Task<TrainingResult>`, which delegates to
   `TrainingManager.startTraining(validationRule)`.
 - The manual transitions `startTask()` / `completeTask()` remain public.
 

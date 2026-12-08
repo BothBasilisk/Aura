@@ -75,16 +75,20 @@ More in [Getting started](docs/getting-started.md).
 
 ```text
 src/main/java/it/aura
-├── runtime/       AuraRuntime and its lifecycle (STOPPED → IDLE → RUNNING)
-├── task/          Task<T> contract, PrintTask, TrainingTask
-├── agent/         IAgent contract, Q-learning agent, seeded random baseline
-├── environment/   IEnvironment contract, GridWorld, Corridor, MoveResult
-├── policy/        RewardPolicy (reward shaping, kept outside agent and environment)
-├── experiment/    ExperimentRunner (agent ↔ environment episode loop)
-├── training/      TrainingManager (block training with validation and early stopping)
-├── record/        Immutable results: ExperimentScore, TrainingResult
-└── reporting/     ConsoleReporter (human-readable summaries)
+├── runtime/         AuraRuntime and its lifecycle (STOPPED → IDLE → RUNNING)
+├── task/            ITask<T> contract, PrintTask, TrainingTask
+├── agent/           IAgent contract, Q-learning agent, seeded random baseline
+├── environment/     IEnvironment contract, GridWorld, Corridor, MoveResult
+│   └── map/         Maze maps: Cell, GridMap, Position, IMapLoader, TextMapLoader
+├── policy/          IRewardPolicy, StepOutcome, base, curiosity and composite rewards
+├── experiment/      ExperimentRunner (agent ↔ environment episode loop), ExperimentScore
+├── training/        TrainingManager (block training with early stopping), TrainingResult
+└── reporting/       ConsoleReporter (human-readable summaries)
 ```
+
+Packages are organized **by feature**: each contract (`I…` interface) lives next to its
+implementations, and each result record lives next to the class that produces it. Tests mirror the
+same packages. Maze maps are resources in `src/main/resources/maps/`.
 
 The design is described in [Architecture](docs/architecture.md).
 

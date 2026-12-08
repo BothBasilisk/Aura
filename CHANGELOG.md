@@ -17,6 +17,9 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
   values are rejected. Visit counts belong to the instance, so each independent run uses a new one.
 - `CompositeRewardPolicy`: sums a list of reward policies (e.g. base reward + curiosity). The list
   is copied defensively and is immutable; an empty composite returns `0.0`.
+- Maze maps for the curiosity experiment in `src/main/resources/maps/` and a text map loader
+  (`environment.map`: `Cell`, `GridMap`, `Position`, `IMapLoader`, `TextMapLoader`) with clear
+  errors (line and column) for malformed maps.
 
 ### Changed
 - The reward policy is now injectable: `IRewardPolicy` with `calculateReward(StepOutcome)`,
@@ -27,6 +30,9 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
   fractional bonuses are not truncated. Reward values and training results are unchanged.
 - The task interface is renamed from `Task` to `ITask`, consistent with `IAgent`, `IEnvironment`
   and `IRewardPolicy`.
+- Packages are organized by feature ([ADR 0004](docs/adr/0004-packages-by-feature.md)):
+  `IAgent` and `IEnvironment` move out of their `interfaces` sub-packages, `ExperimentScore` moves to
+  `experiment` and `TrainingResult` to `training`, and the `record` package is removed.
 
 ### Fixed
 - `TrainingManager` now rejects a `null` experiment runner at construction time with
