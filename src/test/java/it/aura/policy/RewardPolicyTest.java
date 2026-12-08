@@ -19,13 +19,13 @@ class RewardPolicyTest {
             "true,  false, true,   7",
             "true,  true,  true,  18"
     })
-    void shouldKeepTheOriginalRewardValues(boolean moved, boolean goalReached, boolean bonus, int expected) {
-        assertEquals(expected, policy.calculateReward(new StepOutcome(moved, goalReached, bonus, 0)));
+    void shouldKeepTheOriginalRewardValues(boolean moved, boolean goalReached, boolean bonus, double expected) {
+        assertEquals(expected, policy.calculateReward(new StepOutcome(moved, goalReached, bonus, 0)), 1e-9);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, 10, 125})
     void shouldIgnoreArrivalState(int arrivalState) {
-        assertEquals(-1, policy.calculateReward(new StepOutcome(true, false, false, arrivalState)));
+        assertEquals(-1.0, policy.calculateReward(new StepOutcome(true, false, false, arrivalState)), 1e-9);
     }
 }

@@ -1,6 +1,6 @@
 package it.aura.runtime;
 
-import it.aura.task.Task;
+import it.aura.task.ITask;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -159,7 +159,7 @@ class AuraRuntimeTaskExecutionTest {
     // ==========================================
 
     /** Records how many times it runs and returns the runtime state seen during each run. */
-    private static final class RecordingTask implements Task<RuntimeState> {
+    private static final class RecordingTask implements ITask<RuntimeState> {
         private final AuraRuntime runtime;
         private final List<RuntimeState> observedStates = new ArrayList<>();
 
@@ -189,7 +189,7 @@ class AuraRuntimeTaskExecutionTest {
     }
 
     /** Always fails with the given exception. */
-    private static final class FailingTask implements Task<Void> {
+    private static final class FailingTask implements ITask<Void> {
         private final RuntimeException failure;
 
         FailingTask(RuntimeException failure) {

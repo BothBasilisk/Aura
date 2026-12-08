@@ -46,7 +46,7 @@ public class ExperimentRunner {
     }
 
     public ExperimentScore runEpisode(int maxActions, boolean toLearn, double epsilon){
-        int totalScore = 0;
+        double totalScore = 0;
         int stepsDone = 0;
         boolean goalReached = false;
         boolean done = false;
@@ -67,7 +67,7 @@ public class ExperimentRunner {
 
             int nextState = environment.getCurrentState();
             goalReached = environment.isGoalReached();
-            int stepReward = rewardPolicy.calculateReward(new StepOutcome(result.moved(), goalReached, result.bonusJustCollected(), nextState));
+            double stepReward = rewardPolicy.calculateReward(new StepOutcome(result.moved(), goalReached, result.bonusJustCollected(), nextState));
 
             if(toLearn)
                 agent.learn(state, action, stepReward, nextState, goalReached);

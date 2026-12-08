@@ -38,7 +38,7 @@ public final class ConsoleReporter {
                 .average();
 
         double averageReward = results.stream()
-                .mapToInt(ExperimentScore::totalScore)
+                .mapToDouble(ExperimentScore::totalScore)
                 .average()
                 .orElse(0.0);
 

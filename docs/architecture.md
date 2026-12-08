@@ -30,7 +30,7 @@ runtime can execute.
 ```mermaid
 flowchart LR
     subgraph Runtime layer
-        R[AuraRuntime] -->|executeTask| T["Task#lt;T#gt;"]
+        R[AuraRuntime] -->|executeTask| T["ITask#lt;T#gt;"]
         T -.-> PT[PrintTask]
         T -.-> TT[TrainingTask]
     end
@@ -71,13 +71,13 @@ lifecycle.
 
 ### Executing a task
 
-`<T> T executeTask(Task<T> task)` is the normal way to run work:
+`<T> T executeTask(ITask<T> task)` is the normal way to run work:
 
 ```mermaid
 sequenceDiagram
     participant C as Caller
     participant R as AuraRuntime
-    participant T as Task#lt;T#gt;
+    participant T as ITask#lt;T#gt;
     C->>R: executeTask(task)
     R->>R: validate (null → IllegalArgumentException)
     R->>R: startTask()  IDLE → RUNNING (otherwise IllegalStateException)
@@ -104,7 +104,7 @@ top of them.
 A task is a named unit of work that produces a typed result:
 
 ```java
-public interface Task<T> {
+public interface ITask<T> {
     String getName();
     T execute();
 }
@@ -215,7 +215,7 @@ reward can be changed without touching the runner (for example to add a curiosit
 
 ```java
 public interface IRewardPolicy {
-    int calculateReward(StepOutcome outcome);
+    double calculateReward(StepOutcome outcome);
 }
 
 public record StepOutcome(boolean moved, boolean goalReached, boolean bonusJustCollected,
@@ -227,7 +227,24 @@ the state the agent arrived in after the step, so a policy can reason about *whe
 (for example how often a state has been visited). A policy that keeps such internal counts should
 be created anew for each independent run (each seed).
 
-`RewardPolicy` is the default implementation and ignores the arrival state:
+Implementations:
+
+- `RewardPolicy`, the default task reward (table below); it ignores the arrival state.
+- `CuriosityRewardPolicy(β)`, a count-based exploration bonus `β / √n`, where `n` is the number of
+  visits to `nextState` counted by this instance (the first visit counts as `n = 1`). `β = 0` turns
+  it off; negative, `NaN` and infinite values are rejected.
+- `CompositeRewardPolicy(List<IRewardPolicy>)`, which sums its policies; it is itself an
+  `IRewardPolicy`, so composites can be nested and injected like any other policy.
+
+Typical curious setup, one new instance per seed:
+
+```java
+IRewardPolicy reward = new CompositeRewardPolicy(List.of(
+        new RewardPolicy(),
+        new CuriosityRewardPolicy(beta)));
+```
+
+Default task reward (`RewardPolicy`):
 
 | Event | Reward |
 |---|---:|
@@ -304,7 +321,7 @@ It never influences learning, and it formats numbers with `Locale.ROOT` for repr
   (how to act and learn), runner (episode loop), manager (training schedule) and reporter (output)
   are separate classes.
 - **Program to contracts.** The runner depends on `IAgent` and `IEnvironment`; the runtime depends
-  on `Task<T>`.
+  on `ITask<T>`.
 - **Fail fast.** Constructors and methods validate their input and reject invalid states with
   `IllegalArgumentException` / `IllegalStateException`.
 - **Determinism.** Randomness is always seeded, so a test or experiment can be repeated exactly.

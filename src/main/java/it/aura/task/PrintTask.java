@@ -1,6 +1,6 @@
 package it.aura.task;
 
-public class PrintTask implements Task<Void>{
+public class PrintTask implements ITask<Void> {
     private final String name;
     private final String message;
 

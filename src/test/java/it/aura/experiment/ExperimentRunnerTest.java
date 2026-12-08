@@ -65,7 +65,7 @@ class ExperimentRunnerTest {
         ExperimentScore score = runner.runEpisode(MAX_ACTIONS, false, 0.0);
 
         assertEquals(score.totalSteps(), policy.calls());
-        assertEquals(5 * score.totalSteps(), score.totalScore());
+        assertEquals(5.0 * score.totalSteps(), score.totalScore(), 1e-9);
     }
 
     /**
@@ -80,7 +80,7 @@ class ExperimentRunnerTest {
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 
-        assertEquals(-260, scores.stream().mapToInt(ExperimentScore::totalScore).sum());
+        assertEquals(-260.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
     }
 
     private static RandomIAgent newRandomAgent(GridWorld grid) {
@@ -89,15 +89,15 @@ class ExperimentRunnerTest {
 
     /** Returns a fixed reward and records the arrival state of every step it is asked about. */
     private static final class CountingPolicy implements IRewardPolicy {
-        private final int reward;
+        private final double reward;
         private final List<Integer> states = new ArrayList<>();
 
-        CountingPolicy(int reward) {
+        CountingPolicy(double reward) {
             this.reward = reward;
         }
 
         @Override
-        public int calculateReward(StepOutcome outcome) {
+        public double calculateReward(StepOutcome outcome) {
             states.add(outcome.nextState());
             return reward;
         }
