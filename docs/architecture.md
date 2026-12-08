@@ -227,7 +227,24 @@ the state the agent arrived in after the step, so a policy can reason about *whe
 (for example how often a state has been visited). A policy that keeps such internal counts should
 be created anew for each independent run (each seed).
 
-`RewardPolicy` is the default implementation and ignores the arrival state:
+Implementations:
+
+- `RewardPolicy`, the default task reward (table below); it ignores the arrival state.
+- `CuriosityRewardPolicy(β)`, a count-based exploration bonus `β / √n`, where `n` is the number of
+  visits to `nextState` counted by this instance (the first visit counts as `n = 1`). `β = 0` turns
+  it off; negative, `NaN` and infinite values are rejected.
+- `CompositeRewardPolicy(List<IRewardPolicy>)`, which sums its policies; it is itself an
+  `IRewardPolicy`, so composites can be nested and injected like any other policy.
+
+Typical curious setup, one new instance per seed:
+
+```java
+IRewardPolicy reward = new CompositeRewardPolicy(List.of(
+        new RewardPolicy(),
+        new CuriosityRewardPolicy(beta)));
+```
+
+Default task reward (`RewardPolicy`):
 
 | Event | Reward |
 |---|---:|
