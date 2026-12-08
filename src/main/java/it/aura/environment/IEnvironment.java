@@ -1,6 +1,4 @@
-package it.aura.environment.interfaces;
-
-import it.aura.environment.MoveResult;
+package it.aura.environment;
 
 public interface IEnvironment {
     void reset();

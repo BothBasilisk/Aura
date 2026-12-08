@@ -3,7 +3,7 @@ package it.aura.policy;
 import it.aura.agent.QLearningIAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
-import it.aura.record.ExperimentScore;
+import it.aura.experiment.ExperimentScore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

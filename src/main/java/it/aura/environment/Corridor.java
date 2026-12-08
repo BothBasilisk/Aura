@@ -1,7 +1,5 @@
 package it.aura.environment;
 
-import it.aura.environment.interfaces.IEnvironment;
-
 public class Corridor implements IEnvironment {
 
     private final int length;

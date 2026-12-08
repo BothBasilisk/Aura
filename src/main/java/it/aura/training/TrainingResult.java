@@ -1,4 +1,4 @@
-package it.aura.record;
+package it.aura.training;
 
 public record TrainingResult(
         int totalBlocks,

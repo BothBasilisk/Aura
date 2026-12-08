@@ -1,8 +1,8 @@
 
 package it.aura.reporting;
 
-import it.aura.record.ExperimentScore;
-import it.aura.record.TrainingResult;
+import it.aura.experiment.ExperimentScore;
+import it.aura.training.TrainingResult;
 
 import java.util.*;
 

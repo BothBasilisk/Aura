@@ -1,7 +1,5 @@
 package it.aura.environment;
 
-import it.aura.environment.interfaces.IEnvironment;
-
 //Ad un certo punto conviene parametrizzare le lettere dedi componenti forse
 public class GridWorld implements IEnvironment {
     private char[][] gridWorld = new char[][] {

@@ -1,7 +1,5 @@
 package it.aura.agent;
 
-import it.aura.agent.interfaces.IAgent;
-
 import java.util.Random;
 
 public class RandomIAgent implements IAgent {

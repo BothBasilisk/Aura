@@ -1,4 +1,4 @@
-package it.aura.environment;
+package it.aura.environment.map;
 
 public final class GridMap {
     private final Cell[][] cells;

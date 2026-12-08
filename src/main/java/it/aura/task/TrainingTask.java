@@ -1,7 +1,7 @@
 package it.aura.task;
 
-import it.aura.record.ExperimentScore;
-import it.aura.record.TrainingResult;
+import it.aura.experiment.ExperimentScore;
+import it.aura.training.TrainingResult;
 import it.aura.training.TrainingManager;
 
 import java.util.function.Predicate;

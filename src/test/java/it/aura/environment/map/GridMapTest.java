@@ -1,4 +1,4 @@
-package it.aura.environment;
+package it.aura.environment.map;
 
 import org.junit.jupiter.api.Test;
 

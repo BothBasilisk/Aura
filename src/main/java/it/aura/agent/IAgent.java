@@ -1,4 +1,4 @@
-package it.aura.agent.interfaces;
+package it.aura.agent;
 
 public interface IAgent {
     //Update a possible Qtable

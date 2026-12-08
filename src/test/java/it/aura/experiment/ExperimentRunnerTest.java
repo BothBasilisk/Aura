@@ -2,12 +2,11 @@ package it.aura.experiment;
 
 import it.aura.agent.QLearningIAgent;
 import it.aura.agent.RandomIAgent;
-import it.aura.agent.interfaces.IAgent;
+import it.aura.agent.IAgent;
 import it.aura.environment.GridWorld;
 import it.aura.policy.IRewardPolicy;
 import it.aura.policy.RewardPolicy;
 import it.aura.policy.StepOutcome;
-import it.aura.record.ExperimentScore;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

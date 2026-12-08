@@ -1,11 +1,10 @@
 package it.aura.experiment;
 
-import it.aura.agent.interfaces.IAgent;
+import it.aura.agent.IAgent;
 import it.aura.environment.MoveResult;
-import it.aura.environment.interfaces.IEnvironment;
+import it.aura.environment.IEnvironment;
 import it.aura.policy.IRewardPolicy;
 import it.aura.policy.StepOutcome;
-import it.aura.record.ExperimentScore;
 
 import java.util.*;
 

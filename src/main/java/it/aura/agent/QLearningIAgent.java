@@ -1,7 +1,5 @@
 package it.aura.agent;
 
-import it.aura.agent.interfaces.IAgent;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

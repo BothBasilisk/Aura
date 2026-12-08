@@ -1,8 +1,7 @@
 package it.aura.training;
 
 import it.aura.experiment.ExperimentRunner;
-import it.aura.record.ExperimentScore;
-import it.aura.record.TrainingResult;
+import it.aura.experiment.ExperimentScore;
 
 import java.util.List;
 import java.util.Objects;
