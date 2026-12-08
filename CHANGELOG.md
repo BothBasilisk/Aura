@@ -15,6 +15,8 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
 - `CuriosityRewardPolicy`: a count-based curiosity bonus `β / √n`, where `n` is the number of
   visits to the state the agent arrived in. `β = 0` turns it off; negative, `NaN` and infinite
   values are rejected. Visit counts belong to the instance, so each independent run uses a new one.
+- `CompositeRewardPolicy`: sums a list of reward policies (e.g. base reward + curiosity). The list
+  is copied defensively and is immutable; an empty composite returns `0.0`.
 
 ### Changed
 - The reward policy is now injectable: `IRewardPolicy` with `calculateReward(StepOutcome)`,
@@ -23,6 +25,8 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
   the same reward values, so training results are unchanged.
 - Rewards are now `double` (`IRewardPolicy.calculateReward` and `ExperimentScore.totalScore`), so
   fractional bonuses are not truncated. Reward values and training results are unchanged.
+- The task interface is renamed from `Task` to `ITask`, consistent with `IAgent`, `IEnvironment`
+  and `IRewardPolicy`.
 
 ### Fixed
 - `TrainingManager` now rejects a `null` experiment runner at construction time with
