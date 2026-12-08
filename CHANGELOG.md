@@ -12,12 +12,17 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
 ### Added
 - Project documentation: README, `docs/` (vision, architecture, getting started, roadmap,
   development workflow, architecture decision records) and this changelog.
+- `CuriosityRewardPolicy`: a count-based curiosity bonus `β / √n`, where `n` is the number of
+  visits to the state the agent arrived in. `β = 0` turns it off; negative, `NaN` and infinite
+  values are rejected. Visit counts belong to the instance, so each independent run uses a new one.
 
 ### Changed
 - The reward policy is now injectable: `IRewardPolicy` with `calculateReward(StepOutcome)`,
   where `StepOutcome` also carries the state the agent arrived in. `ExperimentRunner` receives
   the policy in its constructor and rejects `null` arguments. The default `RewardPolicy` keeps
   the same reward values, so training results are unchanged.
+- Rewards are now `double` (`IRewardPolicy.calculateReward` and `ExperimentScore.totalScore`), so
+  fractional bonuses are not truncated. Reward values and training results are unchanged.
 
 ### Fixed
 - `TrainingManager` now rejects a `null` experiment runner at construction time with
