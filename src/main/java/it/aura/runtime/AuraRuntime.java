@@ -1,5 +1,7 @@
 package it.aura.runtime;
 
+import it.aura.task.Task;
+
 public class AuraRuntime {
     private RuntimeState state;
 
@@ -11,6 +13,19 @@ public class AuraRuntime {
         if(state != RuntimeState.STOPPED)
             throw new IllegalStateException("Aura has already been started");
         state = RuntimeState.IDLE;
+    }
+
+    public void executeTask(Task task){
+        //Validation
+        if(task == null)
+            throw new IllegalArgumentException("Task cannot be null");
+
+        startTask();
+        try {
+            task.execute();
+        }finally {
+            completeTask();
+        }
     }
 
     public void startTask(){
