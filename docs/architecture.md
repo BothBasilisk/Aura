@@ -219,10 +219,10 @@ public interface IRewardPolicy {
 }
 
 public record StepOutcome(boolean moved, boolean goalReached, boolean bonusJustCollected,
-                          int currentState) {}
+                          int nextState) {}
 ```
 
-`StepOutcome` describes what the environment produced in response to the action. `currentState` is
+`StepOutcome` describes what the environment produced in response to the action. `nextState` is
 the state the agent arrived in after the step, so a policy can reason about *where* the agent went
 (for example how often a state has been visited). A policy that keeps such internal counts should
 be created anew for each independent run (each seed).

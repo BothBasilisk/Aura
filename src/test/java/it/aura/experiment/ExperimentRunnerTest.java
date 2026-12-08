@@ -98,7 +98,7 @@ class ExperimentRunnerTest {
 
         @Override
         public int calculateReward(StepOutcome outcome) {
-            states.add(outcome.currentState());
+            states.add(outcome.nextState());
             return reward;
         }
 
