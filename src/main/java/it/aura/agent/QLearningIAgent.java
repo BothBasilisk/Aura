@@ -12,7 +12,7 @@ public class QLearningIAgent implements IAgent {
     private final double alpha;
     private final double gamma;
 
-    private Random random = null;
+    private final Random random;
 
     public QLearningIAgent(int totalStates, int totalActions, double alpha, double gamma, long seed){
         //Validation
