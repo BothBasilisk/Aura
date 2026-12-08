@@ -13,6 +13,11 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
 - Project documentation: README, `docs/` (vision, architecture, getting started, roadmap,
   development workflow, architecture decision records) and this changelog.
 
+### Fixed
+- `TrainingManager` now rejects a `null` experiment runner at construction time with
+  `IllegalArgumentException`, instead of failing later with a `NullPointerException` when
+  training starts.
+
 ## [0.1.0] - 2026-12-08
 
 *Minimal runtime.* The runtime runs a GridWorld reinforcement-learning training as a task,
