@@ -215,7 +215,7 @@ reward can be changed without touching the runner (for example to add a curiosit
 
 ```java
 public interface IRewardPolicy {
-    int calculateReward(StepOutcome outcome);
+    double calculateReward(StepOutcome outcome);
 }
 
 public record StepOutcome(boolean moved, boolean goalReached, boolean bonusJustCollected,

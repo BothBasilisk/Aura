@@ -3,7 +3,7 @@ package it.aura.record;
 import java.util.List;
 
 public record ExperimentScore(
-        int totalScore,
+        double totalScore,
         boolean goalReached,
         int totalSteps,
         List<String> actions
