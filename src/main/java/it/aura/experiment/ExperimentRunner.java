@@ -3,7 +3,8 @@ package it.aura.experiment;
 import it.aura.agent.interfaces.IAgent;
 import it.aura.environment.MoveResult;
 import it.aura.environment.interfaces.IEnvironment;
-import it.aura.policy.RewardPolicy;
+import it.aura.policy.IRewardPolicy;
+import it.aura.policy.StepOutcome;
 import it.aura.record.ExperimentScore;
 
 import java.util.*;
@@ -11,10 +12,18 @@ import java.util.*;
 public class ExperimentRunner {
     private final IEnvironment environment;
     private final IAgent agent;
+    private final IRewardPolicy rewardPolicy;
 
-    RewardPolicy reward = new RewardPolicy();
+    public ExperimentRunner(IEnvironment environment, IAgent agent, IRewardPolicy rewardPolicy){
+        //Validation
+        if(rewardPolicy == null)
+            throw new IllegalArgumentException("Reward policy cannot be null");
+        if(environment == null)
+            throw new IllegalArgumentException("Environment cannot be null");
+        if(agent == null)
+            throw new IllegalArgumentException("Agent cannot be null");
 
-    public ExperimentRunner(IEnvironment environment, IAgent agent){
+        this.rewardPolicy = rewardPolicy;
         this.environment = environment;
         this.agent = agent;
     }
@@ -58,7 +67,7 @@ public class ExperimentRunner {
 
             int nextState = environment.getCurrentState();
             goalReached = environment.isGoalReached();
-            int stepReward = reward.calculateReward(result.moved(), goalReached, result.bonusJustCollected());
+            int stepReward = rewardPolicy.calculateReward(new StepOutcome(result.moved(), goalReached, result.bonusJustCollected(), nextState));
 
             if(toLearn)
                 agent.learn(state, action, stepReward, nextState, goalReached);
