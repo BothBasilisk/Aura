@@ -5,11 +5,24 @@ import it.aura.agent.interfaces.IAgent;
 import java.util.Random;
 
 public class RandomIAgent implements IAgent {
-    private final int totPositions;
-    private final Random random = new Random();
+    private final int totalStates;
+    private final int totalActions;
 
-    public RandomIAgent(int totPositions){
-        this.totPositions = totPositions;
+    private Random random = null;
+
+    public RandomIAgent(int totalStates, int totalActions, long seed){
+        //Validation
+        if(totalActions <= 0){
+            throw new IllegalArgumentException("Total actions value must be greater than 0");
+        }
+        if(totalStates <= 0){
+            throw new IllegalArgumentException("Total states value must be greater than 0");
+        }
+
+        this.totalActions = totalActions;
+        this.totalStates = totalStates;
+
+        this.random = new Random(seed);
     }
 
     @Override
@@ -23,11 +36,11 @@ public class RandomIAgent implements IAgent {
         if(epsilon < 0 || epsilon > 1){
             throw new IllegalArgumentException("Epsilon is a probability, its value must range between 0 and 1");
         }
-        if(state < 0 || state >= totPositions){
+        if(state < 0 || state >= totalStates){
             throw new IllegalArgumentException("State must be a valid position");
         }
 
         //Alway a random choice
-        return random.nextInt(2);
+        return random.nextInt(totalActions);
     }
 }
