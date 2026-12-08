@@ -8,7 +8,7 @@ public class RandomIAgent implements IAgent {
     private final int totalStates;
     private final int totalActions;
 
-    private Random random = null;
+    private final Random random;
 
     public RandomIAgent(int totalStates, int totalActions, long seed){
         //Validation
@@ -40,7 +40,7 @@ public class RandomIAgent implements IAgent {
             throw new IllegalArgumentException("State must be a valid position");
         }
 
-        //Alway a random choice
+        //Always a random choice
         return random.nextInt(totalActions);
     }
 }

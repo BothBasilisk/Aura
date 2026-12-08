@@ -15,14 +15,14 @@ public class AuraRuntime {
         state = RuntimeState.IDLE;
     }
 
-    public void executeTask(Task task){
+    public <T> T executeTask(Task<T> task){
         //Validation
         if(task == null)
             throw new IllegalArgumentException("Task cannot be null");
 
         startTask();
         try {
-            task.execute();
+            return task.execute();
         }finally {
             completeTask();
         }
