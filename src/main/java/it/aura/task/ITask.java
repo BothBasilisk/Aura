@@ -1,6 +1,6 @@
 package it.aura.task;
 
-public interface Task<T> {
+public interface ITask<T> {
     String getName();
 
     T execute();

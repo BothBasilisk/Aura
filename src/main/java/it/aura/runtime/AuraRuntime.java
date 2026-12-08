@@ -1,6 +1,6 @@
 package it.aura.runtime;
 
-import it.aura.task.Task;
+import it.aura.task.ITask;
 
 public class AuraRuntime {
     private RuntimeState state;
@@ -15,7 +15,7 @@ public class AuraRuntime {
         state = RuntimeState.IDLE;
     }
 
-    public <T> T executeTask(Task<T> task){
+    public <T> T executeTask(ITask<T> task){
         //Validation
         if(task == null)
             throw new IllegalArgumentException("Task cannot be null");

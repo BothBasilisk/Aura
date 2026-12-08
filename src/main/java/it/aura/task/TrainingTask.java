@@ -6,7 +6,7 @@ import it.aura.training.TrainingManager;
 
 import java.util.function.Predicate;
 
-public class TrainingTask implements Task<TrainingResult> {
+public class TrainingTask implements ITask<TrainingResult> {
     private final String name;
     private final TrainingManager manager;
     private final Predicate<ExperimentScore> validationRule;

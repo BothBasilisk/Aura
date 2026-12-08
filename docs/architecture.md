@@ -30,7 +30,7 @@ runtime can execute.
 ```mermaid
 flowchart LR
     subgraph Runtime layer
-        R[AuraRuntime] -->|executeTask| T["Task#lt;T#gt;"]
+        R[AuraRuntime] -->|executeTask| T["ITask#lt;T#gt;"]
         T -.-> PT[PrintTask]
         T -.-> TT[TrainingTask]
     end
@@ -71,13 +71,13 @@ lifecycle.
 
 ### Executing a task
 
-`<T> T executeTask(Task<T> task)` is the normal way to run work:
+`<T> T executeTask(ITask<T> task)` is the normal way to run work:
 
 ```mermaid
 sequenceDiagram
     participant C as Caller
     participant R as AuraRuntime
-    participant T as Task#lt;T#gt;
+    participant T as ITask#lt;T#gt;
     C->>R: executeTask(task)
     R->>R: validate (null → IllegalArgumentException)
     R->>R: startTask()  IDLE → RUNNING (otherwise IllegalStateException)
@@ -104,7 +104,7 @@ top of them.
 A task is a named unit of work that produces a typed result:
 
 ```java
-public interface Task<T> {
+public interface ITask<T> {
     String getName();
     T execute();
 }
@@ -304,7 +304,7 @@ It never influences learning, and it formats numbers with `Locale.ROOT` for repr
   (how to act and learn), runner (episode loop), manager (training schedule) and reporter (output)
   are separate classes.
 - **Program to contracts.** The runner depends on `IAgent` and `IEnvironment`; the runtime depends
-  on `Task<T>`.
+  on `ITask<T>`.
 - **Fail fast.** Constructors and methods validate their input and reject invalid states with
   `IllegalArgumentException` / `IllegalStateException`.
 - **Determinism.** Randomness is always seeded, so a test or experiment can be repeated exactly.

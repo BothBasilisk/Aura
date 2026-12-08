@@ -24,7 +24,7 @@ class PrintTaskTest {
 
     @Test
     void shouldReturnTaskName() {
-        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
+        ITask<Void> task = new PrintTask("Greeting", "Hello from AURA!");
         assertEquals("Greeting", task.getName());
     }
 
@@ -42,25 +42,25 @@ class PrintTaskTest {
 
     @Test
     void shouldReturnNullWhenExecuted() {
-        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
+        ITask<Void> task = new PrintTask("Greeting", "Hello from AURA!");
         assertNull(captureResult(task::execute));
     }
 
     @Test
     void shouldPrintEmptyMessage() {
-        Task<Void> task = new PrintTask("Empty message", "");
+        ITask<Void> task = new PrintTask("Empty message", "");
         assertEquals(System.lineSeparator(), captureOutput(task::execute));
     }
 
     @Test
     void shouldPrintMessageWhenExecuted() {
-        Task<Void> task = new PrintTask("Greeting", "Hello from AURA!");
+        ITask<Void> task = new PrintTask("Greeting", "Hello from AURA!");
         assertEquals("Hello from AURA!" + System.lineSeparator(), captureOutput(task::execute));
     }
 
     @Test
     void shouldSupportRepeatedExecutions() {
-        Task<Void> task = new PrintTask("Repeated greeting", "Hello from AURA!");
+        ITask<Void> task = new PrintTask("Repeated greeting", "Hello from AURA!");
         String output = captureOutput(() -> {
             task.execute();
             task.execute();

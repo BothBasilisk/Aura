@@ -36,7 +36,7 @@ class TrainingTaskTest {
 
     @Test
     void shouldReturnTaskName() {
-        Task<TrainingResult> task = new TrainingTask("GridWorld training", newManager(), GOAL_REACHED);
+        ITask<TrainingResult> task = new TrainingTask("GridWorld training", newManager(), GOAL_REACHED);
 
         assertEquals("GridWorld training", task.getName());
     }
