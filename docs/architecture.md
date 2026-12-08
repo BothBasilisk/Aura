@@ -38,7 +38,8 @@ flowchart LR
         TM[TrainingManager] --> ER[ExperimentRunner]
         ER --> A[IAgent]
         ER --> E[IEnvironment]
-        ER --> RP[RewardPolicy]
+        ER --> RP[IRewardPolicy]
+        RP -.-> DRP[RewardPolicy]
     end
     TT -->|startTraining| TM
     TM -->|TrainingResult| TT
@@ -208,8 +209,25 @@ the earliest experiments. It is kept as a minimal environment for tests and comp
 
 ### Rewards
 
-`RewardPolicy` computes the reward of each step. It is deliberately separated from both the agent
-and the environment.
+The reward of each step is computed by an `IRewardPolicy`, deliberately separated from both the
+agent and the environment. `ExperimentRunner` receives the policy in its constructor, so the
+reward can be changed without touching the runner (for example to add a curiosity bonus).
+
+```java
+public interface IRewardPolicy {
+    int calculateReward(StepOutcome outcome);
+}
+
+public record StepOutcome(boolean moved, boolean goalReached, boolean bonusJustCollected,
+                          int nextState) {}
+```
+
+`StepOutcome` describes what the environment produced in response to the action. `nextState` is
+the state the agent arrived in after the step, so a policy can reason about *where* the agent went
+(for example how often a state has been visited). A policy that keeps such internal counts should
+be created anew for each independent run (each seed).
+
+`RewardPolicy` is the default implementation and ignores the arrival state:
 
 | Event | Reward |
 |---|---:|
@@ -233,7 +251,8 @@ while the goal is not reached and steps < maxActions:
     result      ← environment.executeAction(action)
     nextState   ← environment.getCurrentState()
     goalReached ← environment.isGoalReached()
-    reward      ← rewardPolicy.calculateReward(result.moved, goalReached, result.bonusJustCollected)
+    reward      ← rewardPolicy.calculateReward(StepOutcome(result.moved, goalReached,
+                                                     result.bonusJustCollected, nextState))
     if learning: agent.learn(state, action, reward, nextState, goalReached)
 return ExperimentScore(totalScore, goalReached, totalSteps, actions)
 ```
@@ -296,8 +315,6 @@ It never influences learning, and it formats numbers with `Locale.ROOT` for repr
 
 These are known and accepted at version 0.1; most are scheduled on the [roadmap](roadmap.md).
 
-- `RewardPolicy` is created inside `ExperimentRunner` and cannot be replaced yet. Making it
-  injectable is the first step of 0.2 (curiosity bonus).
 - States are plain integer indices, so nothing learned on one map transfers to another. Feature-based
   states are planned for 0.3.
 - The Q-table also allocates entries for walls and unreachable combinations; accepted for simplicity.

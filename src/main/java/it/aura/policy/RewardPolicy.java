@@ -1,6 +1,6 @@
 package it.aura.policy;
 
-public class RewardPolicy {
+public class RewardPolicy implements IRewardPolicy{
     public int calculateReward(boolean movementSucceded, boolean goalReached){
         if(goalReached){
             return 10;
@@ -12,9 +12,10 @@ public class RewardPolicy {
         }
     }
 
-    public int calculateReward(boolean moved, boolean goalReached, boolean bonusJustCollected){
-        int currentReward = calculateReward(moved, goalReached);
-        if(bonusJustCollected)
+    @Override
+    public int calculateReward(StepOutcome outcome){
+        int currentReward = calculateReward(outcome.moved(), outcome.goalReached());
+        if(outcome.bonusJustCollected())
             currentReward += 8;
         return currentReward;
     }

@@ -3,6 +3,7 @@ package it.aura.task;
 import it.aura.agent.QLearningIAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
+import it.aura.policy.RewardPolicy;
 import it.aura.record.ExperimentScore;
 import it.aura.record.TrainingResult;
 import it.aura.runtime.AuraRuntime;
@@ -79,6 +80,16 @@ class TrainingTaskTest {
         assertEquals(RuntimeState.IDLE, aura.getState());
     }
 
+    /** Regression check: result captured on master with the same seed and configuration. */
+    @Test
+    void shouldKeepTheOriginalTrainingResult() {
+        AuraRuntime aura = startedRuntime();
+
+        TrainingResult result = aura.executeTask(new TrainingTask("GridWorld training", newManager(), GOAL_REACHED));
+
+        assertEquals(new TrainingResult(3, 30, true), result);
+    }
+
     @Test
     void shouldReturnFailedResultWhenValidationNeverPasses() {
         AuraRuntime aura = startedRuntime();
@@ -128,7 +139,7 @@ class TrainingTaskTest {
     private static TrainingManager newManager() {
         GridWorld grid = new GridWorld();
         QLearningIAgent agent = new QLearningIAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, SEED);
-        ExperimentRunner runner = new ExperimentRunner(grid, agent);
+        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
         return new TrainingManager(runner, MAX_BLOCKS, EPISODES_PER_BLOCK, MAX_ACTIONS, CONSECUTIVE_SUCCESS, EPSILON);
     }
 }
