@@ -13,6 +13,12 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
 - Project documentation: README, `docs/` (vision, architecture, getting started, roadmap,
   development workflow, architecture decision records) and this changelog.
 
+### Changed
+- The reward policy is now injectable: `IRewardPolicy` with `calculateReward(StepOutcome)`,
+  where `StepOutcome` also carries the state the agent arrived in. `ExperimentRunner` receives
+  the policy in its constructor and rejects `null` arguments. The default `RewardPolicy` keeps
+  the same reward values, so training results are unchanged.
+
 ### Fixed
 - `TrainingManager` now rejects a `null` experiment runner at construction time with
   `IllegalArgumentException`, instead of failing later with a `NullPointerException` when
