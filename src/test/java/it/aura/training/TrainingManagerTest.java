@@ -1,6 +1,6 @@
 package it.aura.training;
 
-import it.aura.agent.RandomIAgent;
+import it.aura.agent.RandomAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.policy.RewardPolicy;
@@ -32,7 +32,7 @@ class TrainingManagerTest {
 
     private static ExperimentRunner newRunner() {
         GridWorld grid = new GridWorld();
-        return new ExperimentRunner(grid, new RandomIAgent(grid.getTotalStates(), grid.getTotalActions(), 42L),
+        return new ExperimentRunner(grid, new RandomAgent(grid.getTotalStates(), grid.getTotalActions(), 42L),
                 new RewardPolicy());
     }
 }

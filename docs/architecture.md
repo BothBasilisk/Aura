@@ -134,8 +134,8 @@ public interface IAgent {
 
 | Agent | Behaviour |
 |---|---|
-| `QLearningIAgent` | Tabular Q-learning with ε-greedy action selection. Ties between best actions are broken at random. |
-| `RandomIAgent` | Baseline: always chooses uniformly among all actions and never learns. |
+| `QLearningAgent` | Tabular Q-learning with ε-greedy action selection. Ties between best actions are broken at random. |
+| `RandomAgent` | Baseline: always chooses uniformly among all actions and never learns. |
 
 Both agents take a **seed** in their constructor, so every run is reproducible, and both validate
 their arguments (`totalStates > 0`, `totalActions > 0`, `0 ≤ ε ≤ 1`, valid state index).

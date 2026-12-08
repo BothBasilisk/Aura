@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class RandomIAgentTest {
+class RandomAgentTest {
 
     private static final int TOTAL_STATES = 5;
     private static final int TOTAL_ACTIONS = 4;
@@ -24,19 +24,19 @@ class RandomIAgentTest {
 
     @Test
     void shouldCreateAgentWithValidArguments() {
-        assertDoesNotThrow(() -> new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED));
+        assertDoesNotThrow(() -> new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
     void shouldRejectNonPositiveTotalActions(int totalActions) {
-        assertThrows(IllegalArgumentException.class, () -> new RandomIAgent(TOTAL_STATES, totalActions, SEED));
+        assertThrows(IllegalArgumentException.class, () -> new RandomAgent(TOTAL_STATES, totalActions, SEED));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
     void shouldRejectNonPositiveTotalStates(int totalStates) {
-        assertThrows(IllegalArgumentException.class, () -> new RandomIAgent(totalStates, TOTAL_ACTIONS, SEED));
+        assertThrows(IllegalArgumentException.class, () -> new RandomAgent(totalStates, TOTAL_ACTIONS, SEED));
     }
 
     // ==========================================
@@ -46,7 +46,7 @@ class RandomIAgentTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 4, 7})
     void shouldAlwaysChooseActionInRange(int totalActions) {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, totalActions, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, totalActions, SEED);
 
         for (int i = 0; i < SAMPLES; i++) {
             int action = agent.chooseAction(0, 0.5);
@@ -57,7 +57,7 @@ class RandomIAgentTest {
 
     @Test
     void shouldEventuallyChooseEveryAction() {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
         Set<Integer> chosen = new HashSet<>();
 
         for (int i = 0; i < SAMPLES; i++) {
@@ -72,7 +72,7 @@ class RandomIAgentTest {
     @ParameterizedTest
     @ValueSource(doubles = {0.0, 1.0})
     void shouldAcceptEpsilonBounds(double epsilon) {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertDoesNotThrow(() -> agent.chooseAction(0, epsilon));
     }
@@ -80,14 +80,14 @@ class RandomIAgentTest {
     @ParameterizedTest
     @ValueSource(doubles = {-0.1, 1.1})
     void shouldRejectEpsilonOutsideProbabilityRange(double epsilon) {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertThrows(IllegalArgumentException.class, () -> agent.chooseAction(0, epsilon));
     }
 
     @Test
     void shouldAcceptFirstAndLastState() {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertDoesNotThrow(() -> agent.chooseAction(0, 0.5));
         assertDoesNotThrow(() -> agent.chooseAction(TOTAL_STATES - 1, 0.5));
@@ -96,7 +96,7 @@ class RandomIAgentTest {
     @ParameterizedTest
     @ValueSource(ints = {-1, TOTAL_STATES})
     void shouldRejectStateOutsideRange(int state) {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertThrows(IllegalArgumentException.class, () -> agent.chooseAction(state, 0.5));
     }
@@ -107,21 +107,21 @@ class RandomIAgentTest {
 
     @Test
     void shouldProduceSameSequenceWithSameSeed() {
-        RandomIAgent first = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
-        RandomIAgent second = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent first = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent second = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertArrayEquals(chooseActions(first), chooseActions(second));
     }
 
     @Test
     void shouldProduceDifferentSequencesWithDifferentSeeds() {
-        RandomIAgent first = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
-        RandomIAgent second = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED + 1);
+        RandomAgent first = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent second = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED + 1);
 
         assertFalse(Arrays.equals(chooseActions(first), chooseActions(second)));
     }
 
-    private static int[] chooseActions(RandomIAgent agent) {
+    private static int[] chooseActions(RandomAgent agent) {
         return IntStream.range(0, SAMPLES)
                 .map(i -> agent.chooseAction(0, 0.5))
                 .toArray();
@@ -133,7 +133,7 @@ class RandomIAgentTest {
 
     @Test
     void shouldIgnoreLearning() {
-        RandomIAgent agent = new RandomIAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
+        RandomAgent agent = new RandomAgent(TOTAL_STATES, TOTAL_ACTIONS, SEED);
 
         assertDoesNotThrow(() -> agent.learn(0, 1, 1.0, 1, false));
     }

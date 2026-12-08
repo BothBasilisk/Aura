@@ -33,6 +33,8 @@ While Aura is in `0.x`, each minor version corresponds to one research milestone
 - Packages are organized by feature ([ADR 0004](docs/adr/0004-packages-by-feature.md)):
   `IAgent` and `IEnvironment` move out of their `interfaces` sub-packages, `ExperimentScore` moves to
   `experiment` and `TrainingResult` to `training`, and the `record` package is removed.
+- `QLearningIAgent` and `RandomIAgent` are renamed to `QLearningAgent` and `RandomAgent`: the `I`
+  prefix is reserved for interfaces.
 
 ### Fixed
 - `TrainingManager` now rejects a `null` experiment runner at construction time with

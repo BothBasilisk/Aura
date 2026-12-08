@@ -1,6 +1,6 @@
 package it.aura.policy;
 
-import it.aura.agent.QLearningIAgent;
+import it.aura.agent.QLearningAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.experiment.ExperimentScore;
@@ -114,7 +114,7 @@ class CompositeRewardPolicyTest {
     @Test
     void shouldKeepOriginalTrainingScoresWithBaseRewardOnly() {
         GridWorld grid = new GridWorld();
-        QLearningIAgent agent = new QLearningIAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
+        QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
         IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(0.0)));
         ExperimentRunner runner = new ExperimentRunner(grid, agent, policy);
 

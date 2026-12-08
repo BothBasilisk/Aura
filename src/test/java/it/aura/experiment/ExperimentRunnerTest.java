@@ -1,7 +1,7 @@
 package it.aura.experiment;
 
-import it.aura.agent.QLearningIAgent;
-import it.aura.agent.RandomIAgent;
+import it.aura.agent.QLearningAgent;
+import it.aura.agent.RandomAgent;
 import it.aura.agent.IAgent;
 import it.aura.environment.GridWorld;
 import it.aura.policy.IRewardPolicy;
@@ -22,7 +22,7 @@ class ExperimentRunnerTest {
     @Test
     void shouldRejectNullRewardPolicy() {
         GridWorld grid = new GridWorld();
-        RandomIAgent agent = newRandomAgent(grid);
+        RandomAgent agent = newRandomAgent(grid);
 
         assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(grid, agent, null));
     }
@@ -30,7 +30,7 @@ class ExperimentRunnerTest {
     @Test
     void shouldRejectNullEnvironment() {
         GridWorld grid = new GridWorld();
-        RandomIAgent agent = newRandomAgent(grid);
+        RandomAgent agent = newRandomAgent(grid);
 
         assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(null, agent, new RewardPolicy()));
     }
@@ -74,7 +74,7 @@ class ExperimentRunnerTest {
     @Test
     void shouldKeepTheOriginalTrainingScores() {
         GridWorld grid = new GridWorld();
-        QLearningIAgent agent = new QLearningIAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
+        QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
         ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
@@ -82,8 +82,8 @@ class ExperimentRunnerTest {
         assertEquals(-260.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
     }
 
-    private static RandomIAgent newRandomAgent(GridWorld grid) {
-        return new RandomIAgent(grid.getTotalStates(), grid.getTotalActions(), SEED);
+    private static RandomAgent newRandomAgent(GridWorld grid) {
+        return new RandomAgent(grid.getTotalStates(), grid.getTotalActions(), SEED);
     }
 
     /** Returns a fixed reward and records the arrival state of every step it is asked about. */

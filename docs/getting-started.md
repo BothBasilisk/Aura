@@ -36,7 +36,7 @@ java -cp target/classes it.aura.Main
 ## Run a training through the runtime
 
 ```java
-import it.aura.agent.QLearningIAgent;
+import it.aura.agent.QLearningAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.experiment.ExperimentScore;
@@ -47,7 +47,7 @@ import it.aura.training.TrainingManager;
 import it.aura.training.TrainingResult;
 
 GridWorld grid = new GridWorld();
-QLearningIAgent agent = new QLearningIAgent(
+QLearningAgent agent = new QLearningAgent(
         grid.getTotalStates(), grid.getTotalActions(),
         0.5,    // alpha: learning rate
         0.9,    // gamma: discount factor
@@ -87,7 +87,7 @@ Tests live under `src/test/java`, mirroring the main packages, and use JUnit Jup
 | `AuraRuntimeTaskExecutionTest` | `executeTask`: validation, result propagation, failure recovery |
 | `PrintTaskTest` | Validation, output and return value of `PrintTask` |
 | `TrainingTaskTest` | Validation and end-to-end GridWorld training through the runtime, with a fixed seed |
-| `RandomIAgentTest` | Validation, coverage of all actions, reproducibility with a seed |
+| `RandomAgentTest` | Validation, coverage of all actions, reproducibility with a seed |
 
 Conventions:
 

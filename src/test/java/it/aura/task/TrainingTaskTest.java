@@ -1,6 +1,6 @@
 package it.aura.task;
 
-import it.aura.agent.QLearningIAgent;
+import it.aura.agent.QLearningAgent;
 import it.aura.environment.GridWorld;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.policy.RewardPolicy;
@@ -138,7 +138,7 @@ class TrainingTaskTest {
     /** Small, seeded GridWorld setup: fast and deterministic. */
     private static TrainingManager newManager() {
         GridWorld grid = new GridWorld();
-        QLearningIAgent agent = new QLearningIAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, SEED);
+        QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, SEED);
         ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
         return new TrainingManager(runner, MAX_BLOCKS, EPISODES_PER_BLOCK, MAX_ACTIONS, CONSECUTIVE_SUCCESS, EPSILON);
     }

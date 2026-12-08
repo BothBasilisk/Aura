@@ -54,7 +54,7 @@ Running a training task through the runtime:
 
 ```java
 GridWorld grid = new GridWorld();
-QLearningIAgent agent = new QLearningIAgent(
+QLearningAgent agent = new QLearningAgent(
         grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 42L);
 TrainingManager manager = new TrainingManager(
         new ExperimentRunner(grid, agent), 100, 10, 50, 2, 0.1);

@@ -2,13 +2,13 @@ package it.aura.agent;
 
 import java.util.Random;
 
-public class RandomIAgent implements IAgent {
+public class RandomAgent implements IAgent {
     private final int totalStates;
     private final int totalActions;
 
     private final Random random;
 
-    public RandomIAgent(int totalStates, int totalActions, long seed){
+    public RandomAgent(int totalStates, int totalActions, long seed){
         //Validation
         if(totalActions <= 0){
             throw new IllegalArgumentException("Total actions value must be greater than 0");

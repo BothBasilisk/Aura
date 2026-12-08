@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class QLearningIAgent implements IAgent {
+public class QLearningAgent implements IAgent {
     private double[][] qTable;
     private final int totalActions;
     private final double alpha;
@@ -12,7 +12,7 @@ public class QLearningIAgent implements IAgent {
 
     private final Random random;
 
-    public QLearningIAgent(int totalStates, int totalActions, double alpha, double gamma, long seed){
+    public QLearningAgent(int totalStates, int totalActions, double alpha, double gamma, long seed){
         //Validation
         if(alpha <= 0 || alpha > 1){
             throw new IllegalArgumentException("Alpha must be greater than 0 and at most 1");
