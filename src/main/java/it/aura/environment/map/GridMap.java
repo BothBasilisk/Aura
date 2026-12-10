@@ -46,10 +46,32 @@ public final class GridMap {
         return cells[0].length;
     }
 
+    public boolean contains(Position position){
+        if(position == null)
+            throw new IllegalArgumentException("Position cannot be null");
+        return isInside(position.row(), position.column());
+    }
+
     public Cell cellAt(int row, int column){
-        if(row < 0 || row >= rows() || column < 0 || column >= columns())
-            throw new IllegalArgumentException("Position (" + row + ", " + column + ") is outside the map");
+        requireInside(row, column);
         return cells[row][column];
+    }
+
+    //state = row * totalColumns + column
+    public int getState(Position position){
+        if(position == null)
+            throw new IllegalArgumentException("Position cannot be null");
+        requireInside(position.row(), position.column());
+        return position.row() * columns() + position.column();
+    }
+
+    private boolean isInside(int row, int column){
+        return row >= 0 && row < rows() && column >= 0 && column < columns();
+    }
+
+    private void requireInside(int row, int column){
+        if(!isInside(row, column))
+            throw new IllegalArgumentException("Position (" + row + ", " + column + ") is outside the map");
     }
 
     public Position start(){

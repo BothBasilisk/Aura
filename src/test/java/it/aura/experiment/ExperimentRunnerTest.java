@@ -4,6 +4,7 @@ import it.aura.agent.QLearningAgent;
 import it.aura.agent.RandomAgent;
 import it.aura.agent.IAgent;
 import it.aura.environment.GridWorld;
+import it.aura.environment.TestMaps;
 import it.aura.policy.IRewardPolicy;
 import it.aura.policy.RewardPolicy;
 import it.aura.policy.StepOutcome;
@@ -21,7 +22,7 @@ class ExperimentRunnerTest {
 
     @Test
     void shouldRejectNullRewardPolicy() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         RandomAgent agent = newRandomAgent(grid);
 
         assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(grid, agent, null));
@@ -29,7 +30,7 @@ class ExperimentRunnerTest {
 
     @Test
     void shouldRejectNullEnvironment() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         RandomAgent agent = newRandomAgent(grid);
 
         assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(null, agent, new RewardPolicy()));
@@ -37,14 +38,14 @@ class ExperimentRunnerTest {
 
     @Test
     void shouldRejectNullAgent() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
 
         assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(grid, null, new RewardPolicy()));
     }
 
     @Test
     void shouldPassArrivalStateToPolicy() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         RecordingAgent agent = new RecordingAgent(newRandomAgent(grid));
         CountingPolicy policy = new CountingPolicy(-1);
         ExperimentRunner runner = new ExperimentRunner(grid, agent, policy);
@@ -57,7 +58,7 @@ class ExperimentRunnerTest {
 
     @Test
     void shouldUseInjectedPolicyForEveryStep() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         CountingPolicy policy = new CountingPolicy(5);
         ExperimentRunner runner = new ExperimentRunner(grid, newRandomAgent(grid), policy);
 
@@ -73,7 +74,7 @@ class ExperimentRunnerTest {
      */
     @Test
     void shouldKeepTheOriginalTrainingScores() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
         ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
 

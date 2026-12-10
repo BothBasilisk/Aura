@@ -1,72 +1,58 @@
 package it.aura.environment;
 
+import it.aura.environment.map.Cell;
+import it.aura.environment.map.GridMap;
+import it.aura.environment.map.Position;
+
 //Ad un certo punto conviene parametrizzare le lettere dedi componenti forse
 public class GridWorld implements IEnvironment {
-    private char[][] gridWorld = new char[][] {
-            {'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W'},
-            {'W', 'S', 'E', 'E', 'E', 'E', 'E', 'F', 'W'},
-            {'W', 'E', 'W', 'W', 'W', 'W', 'W', 'E', 'W'},
-            {'W', 'E', 'E', 'E', 'B', 'E', 'E', 'E', 'W'},
-            {'W', 'W', 'W', 'W', 'E', 'W', 'W', 'W', 'W'},
-            {'W', 'W', 'W', 'W', 'E', 'W', 'W', 'W', 'W'},
-            {'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W'}
-    };
+    private final GridMap map;
 
-    private int row;
-    private int column;
+    private final Position startPosition;
+    private Position currentPosition;
+
+    private final int totalCells;
 
     private boolean bonusCollected = false;
 
-    public GridWorld(){
-        this.row = 1;
-        this.column = 1;
+    public GridWorld(GridMap map){
+        //Validation
+        if(map == null)
+            throw new IllegalArgumentException("Map cannot be null");
+
+        this.map = map;
+
+        this.totalCells = map.rows() * map.columns();
+
+        startPosition = this.map.start();
+        currentPosition = startPosition;
     }
 
-    public char[][] getGridWorld() {
-        return gridWorld;
-    }
-
-    public char getCell(int row, int column){
-        return gridWorld[row][column];
+    public GridMap getMap() {
+        return map;
     }
 
     public boolean up(){
-        if(canMove(row - 1, column)){
-            row -= 1;
-            if(getCell(row, column) == 'B')
-                bonusCollected = true;
-            return true;
-        }else{
-            return false;
-        }
+        return tryMove(-1, 0);
     }
 
     public boolean down(){
-        if(canMove(row + 1, column)){
-            row += 1;
-            if(getCell(row, column) == 'B')
-                bonusCollected = true;
-            return true;
-        }else{
-            return false;
-        }
+        return tryMove(1, 0);
     }
 
     public boolean left(){
-        if(canMove(row, column - 1)){
-            column -= 1;
-            if(getCell(row, column) == 'B')
-                bonusCollected = true;
-            return true;
-        }else{
-            return false;
-        }
+        return tryMove(0, -1);
     }
 
     public boolean right(){
-        if(canMove(row, column + 1)){
-            column += 1;
-            if(getCell(row, column) == 'B')
+        return tryMove(0, 1);
+    }
+
+    private boolean tryMove(int rowMovement, int columnMovement){
+        Position nextPosition = new Position(currentPosition.row() + rowMovement, currentPosition.column() + columnMovement);
+        if(canMove(nextPosition)){
+            currentPosition = nextPosition;
+            if(map.cellAt(currentPosition.row(), currentPosition.column()) == Cell.SMALL_REWARD)
                 bonusCollected = true;
             return true;
         }else{
@@ -74,30 +60,21 @@ public class GridWorld implements IEnvironment {
         }
     }
 
-    private boolean canMove(int row, int column){
-        if(row > gridWorld.length - 1) return false;
-        if(row < 0) return false;
-        if(column > gridWorld[row].length - 1) return false;
-        if(column < 0) return false;
-        return getCell(row, column) != 'W';
+    private boolean canMove(Position nextPosition){
+        return map.contains(nextPosition) && map.cellAt(nextPosition.row(), nextPosition.column()) != Cell.WALL;
     }
 
     public void reset(){
-        this.row = 1;
-        this.column = 1;
+        currentPosition = startPosition;
         bonusCollected = false;
     }
 
     public boolean isGoalReached(){
-        return getCell(row, column) == 'F';
+        return map.cellAt(currentPosition.row(), currentPosition.column()) == Cell.BIG_REWARD;
     }
 
-    //state = row * totalColumns + column
     public int getCurrentState(){
-        int totalColumns = gridWorld[row].length;
-        int totalCells = gridWorld.length * gridWorld[0].length;
-
-        int state = row * totalColumns + column;
+        int state = map.getState(currentPosition);
 
         if(bonusCollected)
             state += totalCells;
@@ -106,7 +83,7 @@ public class GridWorld implements IEnvironment {
     }
 
     public int getTotalStates(){
-        return (gridWorld.length * gridWorld[0].length) * 2;
+        return totalCells * 2;
     }
 
     @Override

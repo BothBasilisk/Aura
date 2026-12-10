@@ -2,6 +2,7 @@ package it.aura.policy;
 
 import it.aura.agent.QLearningAgent;
 import it.aura.environment.GridWorld;
+import it.aura.environment.TestMaps;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.experiment.ExperimentScore;
 import org.junit.jupiter.api.Test;
@@ -113,7 +114,7 @@ class CompositeRewardPolicyTest {
     /** Regression check: same total score as the base reward on master (-260). */
     @Test
     void shouldKeepOriginalTrainingScoresWithBaseRewardOnly() {
-        GridWorld grid = new GridWorld();
+        GridWorld grid = TestMaps.legacyGrid();
         QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
         IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(0.0)));
         ExperimentRunner runner = new ExperimentRunner(grid, agent, policy);
