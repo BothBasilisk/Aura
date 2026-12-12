@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompositeRewardPolicyTest {
 
     private static final double DELTA = 1e-9;
+
+    private static final double SMALL_BONUS = 8.0;
     private static final StepOutcome OUTCOME = new StepOutcome(true, false, Cell.EMPTY, 12);
 
     // ==========================================
@@ -32,14 +34,14 @@ class CompositeRewardPolicyTest {
 
     @Test
     void shouldRejectNullPolicyInList() {
-        List<IRewardPolicy> policies = Arrays.asList(new RewardPolicy(), null);
+        List<IRewardPolicy> policies = Arrays.asList(new RewardPolicy(SMALL_BONUS), null);
 
         assertThrows(NullPointerException.class, () -> new CompositeRewardPolicy(policies));
     }
 
     @Test
     void shouldBeUsableWhereverARewardPolicyIsExpected() {
-        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy()));
+        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(SMALL_BONUS)));
 
         assertNotNull(policy);
     }
@@ -86,7 +88,7 @@ class CompositeRewardPolicyTest {
 
     @Test
     void shouldSumCuriosityOnTopOfBaseReward() {
-        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(2.0)));
+        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(SMALL_BONUS), new CuriosityRewardPolicy(2.0)));
 
         assertEquals(-1.0 + 2.0, policy.calculateReward(OUTCOME), DELTA);
         assertEquals(-1.0 + 2.0 / Math.sqrt(2), policy.calculateReward(OUTCOME), DELTA);
@@ -106,8 +108,8 @@ class CompositeRewardPolicyTest {
     })
     void shouldMatchBaseRewardWhenCuriosityIsOff(boolean moved, boolean goal, Cell bonus) {
         StepOutcome outcome = new StepOutcome(moved, goal, bonus, 3);
-        IRewardPolicy base = new RewardPolicy();
-        IRewardPolicy composite = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(0.0)));
+        IRewardPolicy base = new RewardPolicy(SMALL_BONUS);
+        IRewardPolicy composite = new CompositeRewardPolicy(List.of(new RewardPolicy(SMALL_BONUS), new CuriosityRewardPolicy(0.0)));
 
         assertEquals(base.calculateReward(outcome), composite.calculateReward(outcome), DELTA);
     }
@@ -117,7 +119,7 @@ class CompositeRewardPolicyTest {
     void shouldKeepOriginalTrainingScoresWithBaseRewardOnly() {
         GridWorld grid = TestMaps.legacyGrid();
         QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
-        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(0.0)));
+        IRewardPolicy policy = new CompositeRewardPolicy(List.of(new RewardPolicy(SMALL_BONUS), new CuriosityRewardPolicy(0.0)));
         ExperimentRunner runner = new ExperimentRunner(grid, agent, policy);
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);

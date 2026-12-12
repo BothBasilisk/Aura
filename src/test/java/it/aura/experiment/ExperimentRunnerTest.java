@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class ExperimentRunnerTest {
 
     private static final long SEED = 42L;
+
+    private static final double SMALL_BONUS = 8.0;
     private static final int MAX_ACTIONS = 20;
 
     @Test
@@ -33,14 +35,14 @@ class ExperimentRunnerTest {
         GridWorld grid = TestMaps.legacyGrid();
         RandomAgent agent = newRandomAgent(grid);
 
-        assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(null, agent, new RewardPolicy()));
+        assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(null, agent, new RewardPolicy(SMALL_BONUS)));
     }
 
     @Test
     void shouldRejectNullAgent() {
         GridWorld grid = TestMaps.legacyGrid();
 
-        assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(grid, null, new RewardPolicy()));
+        assertThrows(IllegalArgumentException.class, () -> new ExperimentRunner(grid, null, new RewardPolicy(SMALL_BONUS)));
     }
 
     @Test
@@ -76,7 +78,7 @@ class ExperimentRunnerTest {
     void shouldKeepTheOriginalTrainingScores() {
         GridWorld grid = TestMaps.legacyGrid();
         QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
-        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
+        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy(SMALL_BONUS));
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 

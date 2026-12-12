@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class TrainingManagerTest {
 
     private static final int MAX_BLOCKS = 10;
+
+    private static final double SMALL_BONUS = 8.0;
     private static final int EPISODES_PER_BLOCK = 5;
     private static final int MAX_ACTIONS = 20;
     private static final int CONSECUTIVE_SUCCESS = 2;
@@ -34,6 +36,6 @@ class TrainingManagerTest {
     private static ExperimentRunner newRunner() {
         GridWorld grid = TestMaps.legacyGrid();
         return new ExperimentRunner(grid, new RandomAgent(grid.getTotalStates(), grid.getTotalActions(), 42L),
-                new RewardPolicy());
+                new RewardPolicy(SMALL_BONUS));
     }
 }

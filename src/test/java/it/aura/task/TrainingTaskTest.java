@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class TrainingTaskTest {
 
     private static final long SEED = 42L;
+
+    private static final double SMALL_BONUS = 8.0;
     private static final int MAX_BLOCKS = 100;
     private static final int EPISODES_PER_BLOCK = 10;
     private static final int MAX_ACTIONS = 50;
@@ -140,7 +142,7 @@ class TrainingTaskTest {
     private static TrainingManager newManager() {
         GridWorld grid = TestMaps.legacyGrid();
         QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, SEED);
-        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy());
+        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy(SMALL_BONUS));
         return new TrainingManager(runner, MAX_BLOCKS, EPISODES_PER_BLOCK, MAX_ACTIONS, CONSECUTIVE_SUCCESS, EPSILON);
     }
 }
