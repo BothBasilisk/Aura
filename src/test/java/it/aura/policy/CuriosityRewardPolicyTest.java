@@ -1,5 +1,6 @@
 package it.aura.policy;
 
+import it.aura.environment.map.Cell;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -78,8 +79,8 @@ class CuriosityRewardPolicyTest {
     void shouldIgnoreEverythingButTheArrivalState() {
         IRewardPolicy policy = new CuriosityRewardPolicy(BETA);
 
-        assertEquals(BETA, policy.calculateReward(new StepOutcome(false, false, false, 4)), DELTA);
-        assertEquals(BETA / Math.sqrt(2), policy.calculateReward(new StepOutcome(true, true, true, 4)), DELTA);
+        assertEquals(BETA, policy.calculateReward(new StepOutcome(false, false, Cell.EMPTY, 4)), DELTA);
+        assertEquals(BETA / Math.sqrt(2), policy.calculateReward(new StepOutcome(true, true, Cell.SMALL_REWARD, 4)), DELTA);
     }
 
     @Test
@@ -103,6 +104,6 @@ class CuriosityRewardPolicyTest {
     }
 
     private static double visit(IRewardPolicy policy, int nextState) {
-        return policy.calculateReward(new StepOutcome(true, false, false, nextState));
+        return policy.calculateReward(new StepOutcome(true, false, Cell.EMPTY, nextState));
     }
 }

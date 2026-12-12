@@ -9,9 +9,7 @@ public interface IEnvironment {
 
     int getTotalActions();
 
-    boolean move(int action);
+    MoveResult move(int action);
 
     boolean isGoalReached();
-
-    MoveResult executeAction(int action);
 }

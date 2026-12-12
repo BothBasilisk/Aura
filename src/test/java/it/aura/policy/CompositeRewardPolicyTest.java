@@ -3,6 +3,7 @@ package it.aura.policy;
 import it.aura.agent.QLearningAgent;
 import it.aura.environment.GridWorld;
 import it.aura.environment.TestMaps;
+import it.aura.environment.map.Cell;
 import it.aura.experiment.ExperimentRunner;
 import it.aura.experiment.ExperimentScore;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompositeRewardPolicyTest {
 
     private static final double DELTA = 1e-9;
-    private static final StepOutcome OUTCOME = new StepOutcome(true, false, false, 12);
+    private static final StepOutcome OUTCOME = new StepOutcome(true, false, Cell.EMPTY, 12);
 
     // ==========================================
     // CONSTRUCTION
@@ -97,13 +98,13 @@ class CompositeRewardPolicyTest {
 
     @ParameterizedTest(name = "moved={0}, goal={1}, bonus={2}")
     @CsvSource({
-            "true,  false, false",
-            "false, false, false",
-            "true,  true,  false",
-            "true,  false, true",
-            "true,  true,  true"
+            "true,  false, EMPTY",
+            "false, false, EMPTY",
+            "true,  true,  EMPTY",
+            "true,  false, SMALL_REWARD",
+            "true,  true,  SMALL_REWARD"
     })
-    void shouldMatchBaseRewardWhenCuriosityIsOff(boolean moved, boolean goal, boolean bonus) {
+    void shouldMatchBaseRewardWhenCuriosityIsOff(boolean moved, boolean goal, Cell bonus) {
         StepOutcome outcome = new StepOutcome(moved, goal, bonus, 3);
         IRewardPolicy base = new RewardPolicy();
         IRewardPolicy composite = new CompositeRewardPolicy(List.of(new RewardPolicy(), new CuriosityRewardPolicy(0.0)));

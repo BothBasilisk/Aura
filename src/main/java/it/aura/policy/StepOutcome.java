@@ -1,8 +1,10 @@
 package it.aura.policy;
 
+import it.aura.environment.map.Cell;
+
 public record StepOutcome(
         boolean moved,
         boolean goalReached,
-        boolean bonusJustCollected,
+        Cell collectedCell,
         int nextState
 ) {}

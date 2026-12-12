@@ -1,5 +1,7 @@
 package it.aura.environment;
 
+import it.aura.environment.map.Cell;
+
 public class Corridor implements IEnvironment {
 
     private final int length;
@@ -13,21 +15,21 @@ public class Corridor implements IEnvironment {
         this.pos = 0;
     }
 
-    public boolean advance(){
+    public MoveResult advance(){
         if (this.pos < this.length - 1){
             this.pos += 1;
-            return true;
+            return new MoveResult(true, Cell.EMPTY);
         }else {
-            return false;
+            return new MoveResult(false, Cell.EMPTY);
         }
     }
 
-    public boolean retreat(){
+    public MoveResult retreat(){
         if (this.pos > 0){
             this.pos -= 1;
-            return true;
+            return new MoveResult(true, Cell.EMPTY);
         }else {
-            return false;
+            return new MoveResult(false, Cell.EMPTY);
         }
     }
 
@@ -51,7 +53,7 @@ public class Corridor implements IEnvironment {
     }
 
     @Override
-    public boolean move(int action) throws IllegalArgumentException{
+    public MoveResult move(int action) throws IllegalArgumentException{
         return switch (action) {
             case 0 -> advance();
             case 1 -> retreat();
@@ -61,12 +63,6 @@ public class Corridor implements IEnvironment {
 
     public boolean isGoalReached(){
         return this.pos == length - 1;
-    }
-
-    @Override
-    public MoveResult executeAction(int action) {
-        boolean moved = move(action);
-        return new MoveResult(moved, false);
     }
 
     public int getPos(){

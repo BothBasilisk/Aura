@@ -96,7 +96,7 @@ class GridWorldTest {
     void shouldMoveUp() {
         GridWorld world = crossWorld();
 
-        assertTrue(world.move(UP));
+        assertTrue(world.move(UP).moved());
         assertEquals(state(1, 2), world.getCurrentState());
     }
 
@@ -104,7 +104,7 @@ class GridWorldTest {
     void shouldMoveDown() {
         GridWorld world = crossWorld();
 
-        assertTrue(world.move(DOWN));
+        assertTrue(world.move(DOWN).moved());
         assertEquals(state(3, 2), world.getCurrentState());
     }
 
@@ -112,7 +112,7 @@ class GridWorldTest {
     void shouldMoveLeft() {
         GridWorld world = crossWorld();
 
-        assertTrue(world.move(LEFT));
+        assertTrue(world.move(LEFT).moved());
         assertEquals(state(2, 1), world.getCurrentState());
     }
 
@@ -120,7 +120,7 @@ class GridWorldTest {
     void shouldMoveRight() {
         GridWorld world = crossWorld();
 
-        assertTrue(world.move(RIGHT));
+        assertTrue(world.move(RIGHT).moved());
         assertEquals(state(2, 3), world.getCurrentState());
     }
 
@@ -129,7 +129,7 @@ class GridWorldTest {
         GridWorld world = crossWorld();
         world.move(DOWN);                       // (3, 2), wall on the left
 
-        MoveResult result = world.executeAction(LEFT);
+        MoveResult result = world.move(LEFT);
 
         assertFalse(result.moved());
         assertEquals(state(3, 2), world.getCurrentState());
@@ -140,9 +140,9 @@ class GridWorldTest {
         GridWorld world = new GridWorld(new GridMap(new Cell[][]{{S, G}}));
         int before = world.getCurrentState();
 
-        assertFalse(world.move(UP));
-        assertFalse(world.move(DOWN));
-        assertFalse(world.move(LEFT));
+        assertFalse(world.move(UP).moved());
+        assertFalse(world.move(DOWN).moved());
+        assertFalse(world.move(LEFT).moved());
         assertEquals(before, world.getCurrentState());
     }
 
@@ -151,7 +151,7 @@ class GridWorldTest {
         GridWorld world = crossWorld();
         world.move(UP);
 
-        assertTrue(world.move(DOWN));
+        assertTrue(world.move(DOWN).moved());
         assertEquals(state(2, 2), world.getCurrentState());
     }
 
@@ -161,7 +161,6 @@ class GridWorldTest {
         GridWorld world = crossWorld();
 
         assertThrows(IllegalArgumentException.class, () -> world.move(action));
-        assertThrows(IllegalArgumentException.class, () -> world.executeAction(action));
     }
 
     // ==========================================
@@ -173,18 +172,18 @@ class GridWorldTest {
         GridWorld world = crossWorld();
         world.move(UP);                         // (1, 2)
 
-        MoveResult first = world.executeAction(RIGHT);   // onto g (1, 3)
+        MoveResult first = world.move(RIGHT);   // onto g (1, 3)
         assertTrue(first.moved());
-        assertTrue(first.bonusJustCollected());
+        assertEquals(Cell.SMALL_REWARD, first.collectedCell());
         assertEquals(state(1, 3) + TOTAL_CELLS, world.getCurrentState());
 
-        MoveResult away = world.executeAction(LEFT);
-        assertFalse(away.bonusJustCollected());
+        MoveResult away = world.move(LEFT);
+        assertEquals(Cell.EMPTY, away.collectedCell());
         assertEquals(state(1, 2) + TOTAL_CELLS, world.getCurrentState());
 
-        MoveResult again = world.executeAction(RIGHT);   // back onto g
+        MoveResult again = world.move(RIGHT);   // back onto g
         assertTrue(again.moved());
-        assertFalse(again.bonusJustCollected());
+        assertEquals(Cell.EMPTY, again.collectedCell());
         assertEquals(state(1, 3) + TOTAL_CELLS, world.getCurrentState());
     }
 
@@ -194,10 +193,10 @@ class GridWorldTest {
         world.move(UP);
         world.move(RIGHT);                      // bonus collected
 
-        MoveResult blocked = world.executeAction(UP);    // wall above g
+        MoveResult blocked = world.move(UP);    // wall above g
 
         assertFalse(blocked.moved());
-        assertFalse(blocked.bonusJustCollected());
+        assertEquals(Cell.EMPTY, blocked.collectedCell());
     }
 
     @Test
@@ -216,7 +215,7 @@ class GridWorldTest {
     void shouldReachGoalOnLegacyMap() {
         GridWorld world = TestMaps.legacyGrid();
         for (int i = 0; i < 6; i++)
-            assertTrue(world.move(RIGHT));
+            assertTrue(world.move(RIGHT).moved());
 
         assertTrue(world.isGoalReached());
         assertEquals(1 * 9 + 7, world.getCurrentState());
@@ -235,6 +234,6 @@ class GridWorldTest {
         assertFalse(world.isGoalReached());
 
         world.move(UP);
-        assertTrue(world.executeAction(RIGHT).bonusJustCollected(), "bonus must be collectable again after reset");
+        assertEquals(Cell.SMALL_REWARD, world.move(RIGHT).collectedCell(), "bonus must be collectable again after reset");
     }
 }

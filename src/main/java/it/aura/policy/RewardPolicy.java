@@ -1,5 +1,7 @@
 package it.aura.policy;
 
+import it.aura.environment.map.Cell;
+
 public class RewardPolicy implements IRewardPolicy{
     public double calculateReward(boolean movementSucceded, boolean goalReached){
         if(goalReached){
@@ -15,7 +17,7 @@ public class RewardPolicy implements IRewardPolicy{
     @Override
     public double calculateReward(StepOutcome outcome){
         double currentReward = calculateReward(outcome.moved(), outcome.goalReached());
-        if(outcome.bonusJustCollected())
+        if(outcome.collectedCell() == Cell.SMALL_REWARD)
             currentReward += 8;
         return currentReward;
     }

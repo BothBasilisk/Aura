@@ -61,12 +61,12 @@ public class ExperimentRunner {
             int state = environment.getCurrentState();
             int action = agent.chooseAction(state, epsilon);
 
-            MoveResult result = environment.executeAction(action);
+            MoveResult result = environment.move(action);
             actions.add(String.valueOf(action));
 
             int nextState = environment.getCurrentState();
             goalReached = environment.isGoalReached();
-            double stepReward = rewardPolicy.calculateReward(new StepOutcome(result.moved(), goalReached, result.bonusJustCollected(), nextState));
+            double stepReward = rewardPolicy.calculateReward(new StepOutcome(result.moved(), goalReached, result.collectedCell(), nextState));
 
             if(toLearn)
                 agent.learn(state, action, stepReward, nextState, goalReached);

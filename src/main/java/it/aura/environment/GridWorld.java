@@ -4,7 +4,9 @@ import it.aura.environment.map.Cell;
 import it.aura.environment.map.GridMap;
 import it.aura.environment.map.Position;
 
-//Ad un certo punto conviene parametrizzare le lettere dedi componenti forse
+import java.util.HashSet;
+import java.util.Set;
+
 public class GridWorld implements IEnvironment {
     private final GridMap map;
 
@@ -13,7 +15,7 @@ public class GridWorld implements IEnvironment {
 
     private final int totalCells;
 
-    private boolean bonusCollected = false;
+    private final Set<Position> rewardPositions = new HashSet<>();
 
     public GridWorld(GridMap map){
         //Validation
@@ -32,31 +34,33 @@ public class GridWorld implements IEnvironment {
         return map;
     }
 
-    public boolean up(){
+    public MoveResult up(){
         return tryMove(-1, 0);
     }
 
-    public boolean down(){
+    public MoveResult down(){
         return tryMove(1, 0);
     }
 
-    public boolean left(){
+    public MoveResult left(){
         return tryMove(0, -1);
     }
 
-    public boolean right(){
+    public MoveResult right(){
         return tryMove(0, 1);
     }
 
-    private boolean tryMove(int rowMovement, int columnMovement){
+    private MoveResult tryMove(int rowMovement, int columnMovement){
         Position nextPosition = new Position(currentPosition.row() + rowMovement, currentPosition.column() + columnMovement);
         if(canMove(nextPosition)){
             currentPosition = nextPosition;
-            if(map.cellAt(currentPosition.row(), currentPosition.column()) == Cell.SMALL_REWARD)
-                bonusCollected = true;
-            return true;
+            if(map.cellAt(currentPosition.row(), currentPosition.column()) == Cell.SMALL_REWARD){
+                if(rewardPositions.add(currentPosition))
+                    return new MoveResult(true, Cell.SMALL_REWARD);
+            }
+            return new MoveResult(true, Cell.EMPTY);
         }else{
-            return false;
+            return new MoveResult(false, Cell.EMPTY);
         }
     }
 
@@ -66,7 +70,7 @@ public class GridWorld implements IEnvironment {
 
     public void reset(){
         currentPosition = startPosition;
-        bonusCollected = false;
+        rewardPositions.clear();
     }
 
     public boolean isGoalReached(){
@@ -76,7 +80,7 @@ public class GridWorld implements IEnvironment {
     public int getCurrentState(){
         int state = map.getState(currentPosition);
 
-        if(bonusCollected)
+        if(!rewardPositions.isEmpty())
             state += totalCells;
 
         return state;
@@ -92,7 +96,7 @@ public class GridWorld implements IEnvironment {
     }
 
     @Override
-    public boolean move(int action) throws IllegalArgumentException{
+    public MoveResult move(int action) throws IllegalArgumentException{
         return switch (action) {
             case 0 -> up();
             case 1 -> down();
@@ -100,14 +104,5 @@ public class GridWorld implements IEnvironment {
             case 3 -> right();
             default -> throw new IllegalArgumentException("The action passed is not registered");
         };
-    }
-
-    @Override
-    public MoveResult executeAction(int action){
-        boolean bonusBefore = bonusCollected;
-        boolean moved = move(action);
-        boolean bonusJustCollected =
-                !bonusBefore && bonusCollected;
-        return new MoveResult(moved, bonusJustCollected);
     }
 }

@@ -1,6 +1,8 @@
 package it.aura.environment;
 
+import it.aura.environment.map.Cell;
+
 public record MoveResult(
         boolean moved,
-        boolean bonusJustCollected
+        Cell collectedCell
 ) {}
