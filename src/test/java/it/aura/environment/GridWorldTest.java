@@ -78,9 +78,9 @@ class GridWorldTest {
     }
 
     @Test
-    void shouldHaveTwiceTheCellsAsTotalStates() {
-        assertEquals(TOTAL_CELLS * 2, crossWorld().getTotalStates());
-        assertEquals(7 * 9 * 2, TestMaps.legacyGrid().getTotalStates());
+    void shouldHaveOneStatePerCell() {
+        assertEquals(TOTAL_CELLS, crossWorld().getTotalStates());
+        assertEquals(7 * 9, TestMaps.legacyGrid().getTotalStates());
     }
 
     @Test
@@ -175,16 +175,16 @@ class GridWorldTest {
         MoveResult first = world.move(RIGHT);   // onto g (1, 3)
         assertTrue(first.moved());
         assertEquals(Cell.SMALL_REWARD, first.collectedCell());
-        assertEquals(state(1, 3) + TOTAL_CELLS, world.getCurrentState());
+        assertEquals(state(1, 3), world.getCurrentState());
 
         MoveResult away = world.move(LEFT);
         assertEquals(Cell.EMPTY, away.collectedCell());
-        assertEquals(state(1, 2) + TOTAL_CELLS, world.getCurrentState());
+        assertEquals(state(1, 2), world.getCurrentState());
 
         MoveResult again = world.move(RIGHT);   // back onto g
         assertTrue(again.moved());
         assertEquals(Cell.EMPTY, again.collectedCell());
-        assertEquals(state(1, 3) + TOTAL_CELLS, world.getCurrentState());
+        assertEquals(state(1, 3), world.getCurrentState());
     }
 
     @Test
@@ -226,7 +226,7 @@ class GridWorldTest {
         GridWorld world = crossWorld();
         world.move(UP);
         world.move(RIGHT);                      // bonus collected
-        assertTrue(world.getCurrentState() >= TOTAL_CELLS);
+        assertEquals(state(1, 3), world.getCurrentState(), "state depends only on the position");
 
         world.reset();
 

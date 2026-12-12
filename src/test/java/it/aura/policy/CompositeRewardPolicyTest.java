@@ -114,7 +114,7 @@ class CompositeRewardPolicyTest {
         assertEquals(base.calculateReward(outcome), composite.calculateReward(outcome), DELTA);
     }
 
-    /** Regression check: same total score as the base reward on master (-260). */
+    /** Regression check: same total score as the base reward alone (-266 with the position-only state, -260 before step 3). */
     @Test
     void shouldKeepOriginalTrainingScoresWithBaseRewardOnly() {
         GridWorld grid = TestMaps.legacyGrid();
@@ -124,7 +124,7 @@ class CompositeRewardPolicyTest {
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 
-        assertEquals(-260.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), DELTA);
+        assertEquals(-266.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), DELTA);
     }
 
     // ==========================================

@@ -72,8 +72,10 @@ class ExperimentRunnerTest {
     }
 
     /**
-     * Regression check: results captured on master (before the policy became injectable)
-     * with the same seed and configuration.
+     * Regression check with the historical small reward (+8). It was -260 while the state
+     * also encoded "bonus collected"; since step 3 the state is the position only (a known
+     * non-Markov limit accepted for milestone 0.2), so the same seed and configuration
+     * give -266.
      */
     @Test
     void shouldKeepTheOriginalTrainingScores() {
@@ -83,15 +85,14 @@ class ExperimentRunnerTest {
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 
-        assertEquals(-260.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
+        assertEquals(-266.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
     }
 
     /**
      * Regression check for the experiment value of the small reward (+2 instead of +8):
      * same map, seed and configuration as {@link #shouldKeepTheOriginalTrainingScores()}.
-     * -375 was captured on 2026-12-12. With +2 the detour to the
-     * small reward no longer pays off, so the agent learns shorter episodes (529 steps in
-     * total instead of 612) but collects much less bonus, and the total score drops.
+     * It was -375 with the composite state (position + "bonus collected"); with the
+     * position-only state (step 3) it is -272.
      */
     @Test
     void shouldKeepTrainingScoresWithLowSmallReward() {
@@ -101,7 +102,7 @@ class ExperimentRunnerTest {
 
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 
-        assertEquals(-375.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
+        assertEquals(-272.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
     }
 
     private static RandomAgent newRandomAgent(GridWorld grid) {

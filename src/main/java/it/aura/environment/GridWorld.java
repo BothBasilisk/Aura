@@ -78,16 +78,11 @@ public class GridWorld implements IEnvironment {
     }
 
     public int getCurrentState(){
-        int state = map.getState(currentPosition);
-
-        if(!rewardPositions.isEmpty())
-            state += totalCells;
-
-        return state;
+        return map.getState(currentPosition);
     }
 
     public int getTotalStates(){
-        return totalCells * 2;
+        return totalCells;
     }
 
     @Override

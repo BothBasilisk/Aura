@@ -83,14 +83,17 @@ class TrainingTaskTest {
         assertEquals(RuntimeState.IDLE, aura.getState());
     }
 
-    /** Regression check: result captured on master with the same seed and configuration. */
+    /**
+     * Regression check with the same seed and configuration. It took 3 blocks (30 episodes)
+     * with the composite state; with the position-only state (step 3) it passes in 2 blocks.
+     */
     @Test
     void shouldKeepTheOriginalTrainingResult() {
         AuraRuntime aura = startedRuntime();
 
         TrainingResult result = aura.executeTask(new TrainingTask("GridWorld training", newManager(), GOAL_REACHED));
 
-        assertEquals(new TrainingResult(3, 30, true), result);
+        assertEquals(new TrainingResult(2, 20, true), result);
     }
 
     @Test
