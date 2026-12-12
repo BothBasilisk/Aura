@@ -77,10 +77,25 @@ public class GridWorld implements IEnvironment {
         return map.cellAt(currentPosition.row(), currentPosition.column()) == Cell.BIG_REWARD;
     }
 
+    /**
+     * Returns the current state: the index of the agent position in the map
+     * ({@code row * columns + column}, as computed by {@link GridMap#getState(Position)}).
+     * <p>
+     * The state is the position only: the small rewards already collected are not part of it.
+     * This is a known non-Markov limit, accepted for milestone 0.2.
+     *
+     * @return the state index, in {@code [0, getTotalStates())}
+     */
     public int getCurrentState(){
         return map.getState(currentPosition);
     }
 
+    /**
+     * Returns the number of states: one per map cell, walls included
+     * (walls are never reached, but keep the index equal to {@code row * columns + column}).
+     *
+     * @return {@code rows * columns} of the map
+     */
     public int getTotalStates(){
         return totalCells;
     }
