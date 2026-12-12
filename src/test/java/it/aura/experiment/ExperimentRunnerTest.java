@@ -20,6 +20,7 @@ class ExperimentRunnerTest {
     private static final long SEED = 42L;
 
     private static final double SMALL_BONUS = 8.0;
+    private static final double LOW_SMALL_BONUS = 2.0;
     private static final int MAX_ACTIONS = 20;
 
     @Test
@@ -83,6 +84,24 @@ class ExperimentRunnerTest {
         List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
 
         assertEquals(-260.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
+    }
+
+    /**
+     * Regression check for the experiment value of the small reward (+2 instead of +8):
+     * same map, seed and configuration as {@link #shouldKeepTheOriginalTrainingScores()}.
+     * -375 was captured on 2026-12-12. With +2 the detour to the
+     * small reward no longer pays off, so the agent learns shorter episodes (529 steps in
+     * total instead of 612) but collects much less bonus, and the total score drops.
+     */
+    @Test
+    void shouldKeepTrainingScoresWithLowSmallReward() {
+        GridWorld grid = TestMaps.legacyGrid();
+        QLearningAgent agent = new QLearningAgent(grid.getTotalStates(), grid.getTotalActions(), 0.5, 0.9, 7L);
+        ExperimentRunner runner = new ExperimentRunner(grid, agent, new RewardPolicy(LOW_SMALL_BONUS));
+
+        List<ExperimentScore> scores = runner.startExperiment(50, 30, true, 0.2);
+
+        assertEquals(-375.0, scores.stream().mapToDouble(ExperimentScore::totalScore).sum(), 1e-9);
     }
 
     private static RandomAgent newRandomAgent(GridWorld grid) {
